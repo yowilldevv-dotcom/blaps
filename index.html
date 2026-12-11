@@ -29,6 +29,7 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}a{
 #sbauth .sbgoogle{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:0;border-radius:10px;padding:11px;font:inherit;font-weight:700;cursor:pointer}
 #sbauth .sbor{display:flex;align-items:center;gap:10px;color:#80848e;font-size:13px;margin:14px 0}#sbauth .sbor::before,#sbauth .sbor::after{content:"";flex:1;height:1px;background:#ffffff1f}
 #sbauth .sblink{background:none;border:0;color:#a99bff;font:inherit;cursor:pointer;padding:0;text-decoration:underline}
+#sbauth .sbhint{color:#80848e;font-size:12px;margin-top:6px}
 #sbauth .sbright{align-self:flex-end;margin-top:8px;font-size:13px}
 #sbauth .sbswap{text-align:center;margin:16px 0 0;color:#b5bac1;font-size:14px}
 #sbauth .sberr{margin-top:12px;background:#f23f4322;border:1px solid #f23f4366;color:#ffb4b6;border-radius:10px;padding:9px 12px;font-size:14px}
@@ -49,11 +50,11 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let resolveUser;const userReady=new Promise(r=>resolveUser=r);
 function authScreen(mode='in',note=''){let el=document.getElementById('sbauth');
   if(!el){el=document.createElement('div');el.id='sbauth';document.body.appendChild(el)}
-  const t={in:['Welcome back!','Log in to Blaps','Log in'],up:['Create an account','Join your friends on Blaps','Create account'],reset:['Reset your password',"We'll email you a link",'Send link'],newpw:['Choose a new password','Type it twice','Save password']}[mode];
+  const t={in:['Welcome back!','Log in to Blaps','Log in'],up:['Create an account','Pick a username and password','Create account'],reset:['Reset your password',"For accounts made with an email. We'll send you a link.",'Send link'],newpw:['Choose a new password','Type it twice','Save password']}[mode];
   el.innerHTML=`<form class="sbcard" novalidate>
     <div class="sblogo">💬 Blaps</div><h1>${t[0]}</h1><p class="sbsub">${t[1]}</p>
     ${note?`<div class="sbnote">${esc(note)}</div>`:''}
-    ${mode==='newpw'?'':`<label for="sbe">Email</label><input id="sbe" type="email" autocomplete="email" required>`}
+    ${mode==='newpw'?'':mode==='reset'?`<label for="sbe">Email</label><input id="sbe" type="email" autocomplete="email" required>`:mode==='up'?`<label for="sbe">Username</label><input id="sbe" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required><small class="sbhint">3–20 letters, numbers, dots or underscores. This is how you log in.</small>`:`<label for="sbe">Username or email</label><input id="sbe" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>`}
     ${mode==='reset'?'':`<label for="sbp">Password</label><input id="sbp" type="password" autocomplete="${mode==='in'?'current-password':'new-password'}" minlength="6" required>`}
     ${mode==='newpw'||mode==='up'?`<label for="sbp2">Type the password again</label><input id="sbp2" type="password" autocomplete="new-password" minlength="6" required>`:''}
     ${mode==='in'?'<button type="button" class="sblink sbright" data-m="reset">Forgot your password?</button>':''}
@@ -67,13 +68,15 @@ function authScreen(mode='in',note=''){let el=document.getElementById('sbauth');
   el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>authScreen(b.dataset.m));
   const g=el.querySelector('[data-g]');if(g)g.onclick=async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:HERE}});if(error)show(nice(error))};
   f.onsubmit=async e=>{e.preventDefault();show('');const em=el.querySelector('#sbe')?.value.trim(),pw=el.querySelector('#sbp')?.value,pw2=el.querySelector('#sbp2')?.value;
-    if(mode!=='newpw'&&!/^\S+@\S+\.\S+$/.test(em||''))return show('Type a real email address.');
+    if(mode==='reset'&&!/^\S+@\S+\.\S+$/.test(em||''))return show('Type the email you signed up with. Username-only accounts can ask Will to reset their password.');
+    if(mode==='up'&&!/^[a-zA-Z0-9_.]{3,20}$/.test(em||''))return show('Usernames are 3–20 letters, numbers, dots or underscores. No spaces.');
+    if(mode==='in'&&!em)return show('Type your username or email.');
     if(mode!=='reset'&&(pw||'').length<6)return show('Passwords need at least 6 characters.');
     if((mode==='up'||mode==='newpw')&&pw!==pw2)return show("Those passwords don't match.");
     btn.disabled=true;btn.textContent='One sec…';let r;
     try{
-      if(mode==='in')r=await sb.auth.signInWithPassword({email:em,password:pw});
-      else if(mode==='up'){r=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:HERE}});if(!r.error&&!r.data.session)return authScreen('in',`Almost there! We sent a link to ${em}. Click it to confirm your email, then log in.`)}
+      if(mode==='in')r=await sb.auth.signInWithPassword({email:toEmail(em),password:pw});
+      else if(mode==='up'){r=await sb.auth.signUp({email:toEmail(em),password:pw,options:{emailRedirectTo:HERE,data:{username:em.toLowerCase()}}});if(!r.error){localStorage.setItem('blaps-newname',em)}if(!r.error&&!r.data.session)return authScreen('in','Account made! Log in with your username.')}
       else if(mode==='reset'){r=await sb.auth.resetPasswordForEmail(em,{redirectTo:HERE});if(!r.error)return authScreen('in',`If ${em} has a Blaps account, a reset link is on its way.`)}
       else if(mode==='newpw'){r=await sb.auth.updateUser({password:pw});if(!r.error){el.remove();return}}
       if(r&&r.error)show(nice(r.error))
@@ -81,10 +84,12 @@ function authScreen(mode='in',note=''){let el=document.getElementById('sbauth');
   if(g){g.hidden=true;const or=el.querySelector('.sbor');if(or)or.hidden=true;googleOn().then(on=>{if(on&&document.body.contains(g)){g.hidden=false;if(or)or.hidden=false}})}
   setTimeout(()=>el.querySelector('input')?.focus(),50)}
 let gOn=null;function googleOn(){if(gOn)return gOn;gOn=fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}}).then(r=>r.json()).then(j=>!!(j&&j.external&&j.external.google)).catch(()=>false);return gOn}
+const USERDOMAIN='users.blaps.app';
+const toEmail=v=>{v=String(v||'').trim();return v.includes('@')?v:v.toLowerCase()+'@'+USERDOMAIN};
 const nice=e=>{const m=String(e?.message||e||'Something went wrong');
-  if(/invalid login/i.test(m))return 'That email or password is wrong.';
+  if(/invalid login/i.test(m))return 'That username or password is wrong.';
   if(/not confirmed/i.test(m))return 'Confirm your email first: check your inbox for the link from Blaps.';
-  if(/already registered|already been registered/i.test(m))return 'That email already has an account. Try logging in.';
+  if(/already registered|already been registered|already exists/i.test(m))return 'That username is taken. Try another one, or log in.';
   if(/provider is not enabled/i.test(m))return "Google sign-in isn't switched on yet. Use email for now.";
   if(/rate limit|too many/i.test(m))return 'Too many tries. Wait a minute and try again.';
   if(/fetch|network/i.test(m))return "Can't reach Blaps right now. Check your internet and try again.";
@@ -163,6 +168,7 @@ let ctx=null;
 async function setup(){if(ctx)return ctx;const u=await userReady;startFeed();
   let owner=false;try{const {data}=await sb.from('admins').select('uid').eq('uid',u.id).maybeSingle();owner=!!data}catch(e){}
   ctx={db,room:makeRoom(u.id),user:{id:async()=>u.id,can:async()=>true,isOwner:async()=>owner,email:u.email}};return ctx}
+setInterval(()=>{const n=localStorage.getItem('blaps-newname');const pn=document.getElementById('pn');if(n&&pn&&!pn.value&&pn.offsetParent!==null){pn.value=n;pn.dispatchEvent(new Event('input',{bubbles:true}));localStorage.removeItem('blaps-newname')}},500);
 window.claude={use:async n=>{if(!['db','user','room'].includes(n))return null;const c=await setup();return c[n]}};
 })();
 </script>
