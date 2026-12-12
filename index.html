@@ -16,24 +16,28 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}a{
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-#sbauth{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(circle at 20% 10%,#5b3df5 0,transparent 45%),radial-gradient(circle at 85% 90%,#ef5da8 0,transparent 40%),#111216;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
-#sbauth [hidden]{display:none!important}
-#sbauth .sbcard{width:min(400px,100%);background:#1e1f24;border:1px solid #ffffff14;border-radius:18px;padding:28px 26px;box-shadow:0 30px 80px #0008;display:flex;flex-direction:column}
-#sbauth .sblogo{font-weight:900;font-size:20px;margin-bottom:14px}
-#sbauth h1{margin:0;font-size:24px}#sbauth .sbsub{margin:4px 0 16px;color:#b5bac1}
-#sbauth label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#b5bac1;margin:10px 0 6px}
-#sbauth input{background:#111216;border:1px solid #ffffff1f;border-radius:10px;color:#fff;font:inherit;font-size:16px;padding:11px 12px;outline:none}
-#sbauth input:focus{border-color:#7c5cff;box-shadow:0 0 0 3px #7c5cff40}
-#sbauth .sbbtn{margin-top:16px;background:#5b3df5;color:#fff;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
-#sbauth .sbbtn:disabled{opacity:.6;cursor:wait}#sbauth .sbbtn:hover{filter:brightness(1.1)}
-#sbauth .sbgoogle{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:0;border-radius:10px;padding:11px;font:inherit;font-weight:700;cursor:pointer}
-#sbauth .sbor{display:flex;align-items:center;gap:10px;color:#80848e;font-size:13px;margin:14px 0}#sbauth .sbor::before,#sbauth .sbor::after{content:"";flex:1;height:1px;background:#ffffff1f}
-#sbauth .sblink{background:none;border:0;color:#a99bff;font:inherit;cursor:pointer;padding:0;text-decoration:underline}
-#sbauth .sbhint{color:#80848e;font-size:12px;margin-top:6px}
-#sbauth .sbright{align-self:flex-end;margin-top:8px;font-size:13px}
-#sbauth .sbswap{text-align:center;margin:16px 0 0;color:#b5bac1;font-size:14px}
-#sbauth .sberr{margin-top:12px;background:#f23f4322;border:1px solid #f23f4366;color:#ffb4b6;border-radius:10px;padding:9px 12px;font-size:14px}
-#sbauth .sbnote{background:#3ba55c22;border:1px solid #3ba55c66;color:#b6f2c8;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:6px}
+:is(#sbauth,#sbmaild){position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(circle at 20% 10%,#5b3df5 0,transparent 45%),radial-gradient(circle at 85% 90%,#ef5da8 0,transparent 40%),#111216;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
+:is(#sbauth,#sbmaild) [hidden]{display:none!important}
+:is(#sbauth,#sbmaild) .sbcard{width:min(400px,100%);background:#1e1f24;border:1px solid #ffffff14;border-radius:18px;padding:28px 26px;box-shadow:0 30px 80px #0008;display:flex;flex-direction:column}
+:is(#sbauth,#sbmaild) .sblogo{font-weight:900;font-size:20px;margin-bottom:14px}
+:is(#sbauth,#sbmaild) h1{margin:0;font-size:24px}:is(#sbauth,#sbmaild) .sbsub{margin:4px 0 16px;color:#b5bac1}
+:is(#sbauth,#sbmaild) label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#b5bac1;margin:10px 0 6px}
+:is(#sbauth,#sbmaild) input{background:#111216;border:1px solid #ffffff1f;border-radius:10px;color:#fff;font:inherit;font-size:16px;padding:11px 12px;outline:none}
+:is(#sbauth,#sbmaild) input:focus{border-color:#7c5cff;box-shadow:0 0 0 3px #7c5cff40}
+:is(#sbauth,#sbmaild) .sbbtn{margin-top:16px;background:#5b3df5;color:#fff;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+:is(#sbauth,#sbmaild) .sbbtn:disabled{opacity:.6;cursor:wait}:is(#sbauth,#sbmaild) .sbbtn:hover{filter:brightness(1.1)}
+:is(#sbauth,#sbmaild) .sbgoogle{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:0;border-radius:10px;padding:11px;font:inherit;font-weight:700;cursor:pointer}
+:is(#sbauth,#sbmaild) .sbor{display:flex;align-items:center;gap:10px;color:#80848e;font-size:13px;margin:14px 0}:is(#sbauth,#sbmaild) .sbor::before,:is(#sbauth,#sbmaild) .sbor::after{content:"";flex:1;height:1px;background:#ffffff1f}
+:is(#sbauth,#sbmaild) .sblink{background:none;border:0;color:#a99bff;font:inherit;cursor:pointer;padding:0;text-decoration:underline}
+:is(#sbauth,#sbmaild) .sbhint{color:#80848e;font-size:12px;margin-top:6px}
+:is(#sbauth,#sbmaild) .sbright{align-self:flex-end;margin-top:8px;font-size:13px}
+:is(#sbauth,#sbmaild) .sbswap{text-align:center;margin:16px 0 0;color:#b5bac1;font-size:14px}
+:is(#sbauth,#sbmaild) .sberr{margin-top:12px;background:#f23f4322;border:1px solid #f23f4366;color:#ffb4b6;border-radius:10px;padding:9px 12px;font-size:14px}
+:is(#sbauth,#sbmaild) .sbnote{background:#3ba55c22;border:1px solid #3ba55c66;color:#b6f2c8;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:6px}
+#sbmaild .sbnote{margin:12px 0 0}#sbmaild{background:#000a;backdrop-filter:blur(4px);z-index:99998}
+#sbmail{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:99990;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100vw - 24px);background:#2b2410;border:1px solid #f0b23299;color:#ffe2a3;border-radius:12px;padding:10px 12px;font:14px Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 12px 40px #0009}
+#sbmail span{flex:1 1 220px}#sbmail button{border:0;border-radius:8px;padding:7px 12px;font:inherit;font-weight:800;cursor:pointer}
+#sbmail .sbmadd{background:#f0b232;color:#1a1300}#sbmail .sbmlater{background:transparent;color:#ffe2a3;text-decoration:underline}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>/* ================= Blaps × Supabase bridge =================
@@ -79,7 +83,7 @@ function authScreen(mode='in',note=''){let el=document.getElementById('sbauth');
       else if(mode==='up'){r=await sb.auth.signUp({email:toEmail(em),password:pw,options:{emailRedirectTo:HERE,data:{username:em.toLowerCase()}}});if(!r.error){localStorage.setItem('blaps-newname',em)}if(!r.error&&!r.data.session)return authScreen('in','Account made! Log in with your username.')}
       else if(mode==='reset'){r=await sb.auth.resetPasswordForEmail(em,{redirectTo:HERE});if(!r.error)return authScreen('in',`If ${em} has a Blaps account, a reset link is on its way.`)}
       else if(mode==='newpw'){r=await sb.auth.updateUser({password:pw});if(!r.error){el.remove();return}}
-      if(r&&r.error)show(nice(r.error))
+      if(r&&r.error)show(nice(r.error)+(mode==='in'&&!em.includes('@')&&/invalid login/i.test(r.error.message)?' Added an email to your account? Log in with that instead.':''))
     }catch(x){show(nice(x))}finally{if(document.body.contains(btn)){btn.disabled=false;btn.textContent=t[2]}}};
   if(g){g.hidden=true;const or=el.querySelector('.sbor');if(or)or.hidden=true;googleOn().then(on=>{if(on&&document.body.contains(g)){g.hidden=false;if(or)or.hidden=false}})}
   setTimeout(()=>el.querySelector('input')?.focus(),50)}
@@ -96,9 +100,43 @@ const nice=e=>{const m=String(e?.message||e||'Something went wrong');
   return m};
 sb.auth.onAuthStateChange((ev,session)=>{
   if(ev==='PASSWORD_RECOVERY'){authScreen('newpw');return}
-  if(session?.user){document.getElementById('sbauth')?.remove();resolveUser(session.user)}
+  if(session?.user){document.getElementById('sbauth')?.remove();resolveUser(session.user);mailWarn(session.user)}
   if(ev==='SIGNED_OUT')location.reload()});
 sb.auth.getSession().then(({data})=>{if(!data.session)authScreen('in')});
+/* ---------- no-email warning ---------- */
+const noMail=u=>!u?.email||u.email.endsWith('@'+USERDOMAIN);
+function mailWarn(u){const old=document.getElementById('sbmail');
+  if(!noMail(u)||sessionStorage.getItem('blaps-mail-later')){old?.remove();return}
+  if(old)return;const b=document.createElement('div');b.id='sbmail';b.setAttribute('role','alert');
+  b.innerHTML=`<span>⚠ <b>Your account has no email.</b> If you forget your password, you can't get back in.</span><button type="button" class="sbmadd">Add email</button><button type="button" class="sbmlater" aria-label="Remind me later">Later</button>`;
+  document.body.appendChild(b);
+  b.querySelector('.sbmlater').onclick=()=>{sessionStorage.setItem('blaps-mail-later','1');b.remove()};
+  b.querySelector('.sbmadd').onclick=mailDialog}
+function mailDialog(){if(document.getElementById('sbmaild'))return;const d=document.createElement('div');d.id='sbmaild';
+  d.innerHTML=`<form class="sbcard" novalidate><h1>Add an email</h1>
+    <p class="sbsub">So you can reset your password if you forget it. Only you can see it.</p>
+    <label for="sbme">Email</label><input id="sbme" type="email" autocomplete="email" required>
+    <div class="sbnote">After this, log in with your <b>email</b> instead of your username.</div>
+    <div class="sberr" role="alert" hidden></div>
+    <button class="sbbtn" type="submit">Save email</button>
+    <p class="sbswap"><button type="button" class="sblink" data-x="1">Cancel</button></p></form>`;
+  document.body.appendChild(d);const f=d.querySelector('form'),err=d.querySelector('.sberr'),btn=d.querySelector('.sbbtn');
+  const show=m=>{err.textContent=m;err.hidden=!m};
+  d.querySelector('[data-x]').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()};
+  f.onsubmit=async e=>{e.preventDefault();show('');const em=d.querySelector('#sbme').value.trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return show("That doesn't look like an email.");
+    if(em.endsWith('@'+USERDOMAIN))return show('Use your real email.');
+    btn.disabled=true;btn.textContent='One sec…';
+    try{const r=await sb.auth.updateUser({email:em},{emailRedirectTo:HERE});
+      if(r.error){show(/already|registered|exists/i.test(r.error.message)?'That email is already on another Blaps account.':nice(r.error));return}
+      const done=r.data?.user?.email===em;
+      f.innerHTML=done?`<h1>✅ Email added</h1><p class="sbsub">From now on, log in with <b>${esc(em)}</b> and your password.</p><button type="button" class="sbbtn" data-x="1">Got it</button>`
+        :`<h1>📬 Check your inbox</h1><p class="sbsub">We sent a link to <b>${esc(em)}</b>. Click it to finish adding your email. After that, log in with your email.</p><button type="button" class="sbbtn" data-x="1">Got it</button>`;
+      f.querySelector('[data-x]').onclick=()=>d.remove();
+      if(done)document.getElementById('sbmail')?.remove();
+    }catch(x){show(nice(x))}finally{if(document.body.contains(btn)){btn.disabled=false;btn.textContent='Save email'}}}
+  setTimeout(()=>d.querySelector('input')?.focus(),50)}
+window.blapsAddEmail=mailDialog;
 window.blapsSignOut=async()=>{try{await sb.auth.signOut()}catch(e){}location.reload()};
 
 /* ---------- database (same shape the app uses) ---------- */
