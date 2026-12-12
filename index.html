@@ -19,6 +19,13 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}a{
 .banhint{display:flex;align-items:center;gap:4px;margin:6px 8px 2px;border:1px dashed color-mix(in srgb,var(--plum) 60%,transparent);border-radius:10px}
 .banhint button{background:none;border:0;color:var(--plum);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:8px 10px;flex:1;text-align:left}.banhint .x{flex:0;color:var(--mute);padding:8px}
 @keyframes pulseb{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--plum) 70%,transparent)}50%{box-shadow:0 0 0 8px transparent}}.pulse{animation:pulseb 1s 3}
+.sgart{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}.sgp{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--plum);color:#fff;font-size:15px;cursor:pointer;display:grid;place-items:center}
+.songc:not(.playing) .eq i{animation-play-state:paused;height:40%}
+.svlt{display:inline-flex;align-items:center;gap:1px;font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px;background:#f0b23233;color:#f0b232;margin:0 4px;vertical-align:middle;flex:none}.svlt.leg{background:linear-gradient(90deg,#f0b232,#ef5da8);color:#fff}
+.svlbar{height:12px;border-radius:99px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;margin-top:12px}.svlbar i{display:block;height:100%;background:linear-gradient(90deg,#f0b232,#ef5da8);border-radius:inherit}
+.svperk{opacity:.55}.svperk.on{opacity:1}.svpe{font-size:22px;width:32px;text-align:center}.svok{color:var(--ok);font-weight:800;font-size:12px}
+.svglow span{text-shadow:0 0 10px #f0b232,0 0 2px #f0b232}.dcard.gold{box-shadow:0 0 0 2px #f0b232,0 8px 30px #f0b23240}
+.linkb{background:none;border:0;color:var(--plum);font:inherit;font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
 </style></head><body>
 <style>
 :is(#sbauth,#sbmaild){position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(circle at 20% 10%,#5b3df5 0,transparent 45%),radial-gradient(circle at 85% 90%,#ef5da8 0,transparent 40%),#111216;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
@@ -47,6 +54,8 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}a{
 #sbinsthelp button{margin-top:14px;width:100%;background:#5b3df5;color:#fff;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:800;cursor:pointer}
 #sbupd{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:100000;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100vw - 24px);background:#1f8b4c;color:#fff;border-radius:12px;padding:10px 12px;font:14px Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 12px 40px #0009}
 #sbupd span{flex:1 1 200px}#sbupd button{border:0;border-radius:8px;padding:7px 12px;font:inherit;font-weight:800;cursor:pointer}#sbupd .go{background:#fff;color:#14532d}#sbupd .later{background:transparent;color:#fff;text-decoration:underline}
+#sbpush{position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:99990;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100vw - 24px);width:max-content;background:#1e1f24;border:1px solid #5b3df5;color:#fff;border-radius:12px;padding:10px 12px;font:14px Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 12px 40px #0009}
+#sbpush span{flex:1 1 220px}#sbpush button{border:0;border-radius:8px;padding:7px 12px;font:inherit;font-weight:800;cursor:pointer}#sbpush .go{background:#5b3df5;color:#fff}#sbpush .x{background:transparent;color:#b5bac1;text-decoration:underline}
 #sbmail{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:99990;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100vw - 24px);background:#2b2410;border:1px solid #f0b23299;color:#ffe2a3;border-radius:12px;padding:10px 12px;font:14px Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 12px 40px #0009}
 #sbmail span{flex:1 1 220px}#sbmail button{border:0;border-radius:8px;padding:7px 12px;font:inherit;font-weight:800;cursor:pointer}
 #sbmail .sbmadd{background:#f0b232;color:#1a1300}#sbmail .sbmlater{background:transparent;color:#ffe2a3;text-decoration:underline}
@@ -181,7 +190,7 @@ addEventListener('appinstalled',()=>{instEv=null;document.getElementById('sbinst
 if(wantInst&&!standalone())userReady.then(()=>setTimeout(()=>{instPill();if(!instEv)instHelp()},1500));
 window.blapsInstall=doInstall;
 /* ---------- update check ---------- */
-const BUILD='20261212124547';let updLater=0;
+const BUILD='20261212134021';let updLater=0;
 async function checkUpdate(){if(document.getElementById('sbupd')||Date.now()<updLater)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(j&&j.build&&String(j.build)>BUILD)showUpdate()}catch(e){}}
@@ -192,6 +201,29 @@ function showUpdate(){if(document.getElementById('sbupd'))return;const app=stand
   b.querySelector('.later').onclick=()=>{updLater=Date.now()+10*60e3;b.remove()}}
 setInterval(checkUpdate,2*60e3);addEventListener('focus',checkUpdate);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,5000);
 window.blapsCheckUpdate=checkUpdate;
+/* ---------- push notifications ---------- */
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function pushOn(){if(!pushOK())throw new Error('This browser can\'t do notifications. Install Blaps from Chrome or Edge.');
+  const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('Notifications are blocked. Allow them for Blaps in your browser settings.');
+  const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+  const r=await fetch(SB_URL+'/functions/v1/push',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});const {pub}=await r.json();if(!pub)throw new Error('Notifications are not set up on the server yet.');
+  let sub=await reg.pushManager.getSubscription();
+  if(sub&&sub.options?.applicationServerKey){const cur=btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');if(cur!==pub){await sub.unsubscribe();sub=null}}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(pub)});
+  const u=(await sb.auth.getUser()).data.user;if(!u)throw new Error('Log in first.');
+  const {error}=await sb.from('push_subs').upsert({endpoint:sub.endpoint,uid:u.id,sub:sub.toJSON()});if(error)throw error;
+  localStorage.setItem('blaps-push','on');return true}
+async function pushOff(){try{const reg=await navigator.serviceWorker.getRegistration();const sub=await reg?.pushManager.getSubscription();if(sub){await sb.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(e){}localStorage.setItem('blaps-push','off')}
+function pushPill(){if(!pushOK()||document.getElementById('sbpush')||localStorage.getItem('blaps-push')||Notification.permission==='denied')return;
+  if(!standalone()&&!localStorage.getItem('blaps-push-web'))return;
+  const p=document.createElement('div');p.id='sbpush';p.innerHTML='<span>🔔 Get notified about DMs and @mentions, even when Blaps is closed.</span><button type="button" class="go">Turn on</button><button type="button" class="x" aria-label="Not now">Not now</button>';
+  document.body.appendChild(p);
+  p.querySelector('.go').onclick=async()=>{const b=p.querySelector('.go');b.disabled=true;b.textContent='One sec…';try{await pushOn();p.innerHTML='<span>✅ Notifications are on. You can turn them off in your browser settings.</span>';setTimeout(()=>p.remove(),4000)}catch(e){p.querySelector('span').textContent='⚠ '+(e.message||e);b.disabled=false;b.textContent='Try again'}};
+  p.querySelector('.x').onclick=()=>{localStorage.setItem('blaps-push','later');p.remove()}}
+// keep the subscription fresh on every visit
+userReady.then(()=>setTimeout(()=>{if(pushOK()&&Notification.permission==='granted'&&localStorage.getItem('blaps-push')==='on')pushOn().catch(()=>{});else pushPill()},4000));
+window.blapsPushOn=pushOn;window.blapsPushOff=pushOff;
 window.blapsSignOut=async()=>{try{await sb.auth.signOut()}catch(e){}location.reload()};
 
 /* ---------- database (same shape the app uses) ---------- */
@@ -1252,7 +1284,7 @@ function renderSide(){
     h+='</div>';
   }else if(S.view==='server'&&curServer()){
     const s=curServer();const cs=chans(s.id);
-    const bl=boostLvl(s),bdg=bl?`<span class="bstb" title="Boost level ${bl}">💎${bl}</span>`:'';h=okImg(s.banner)?`<button class="sban ${bl?'boosted':''}" data-a="svmenu" style="${bannerBg(s.banner)}">${bdg}<span style="flex:1">${esc(s.name)}</span>▾</button>`:`<button class="shead hb ${bl?'boosted':''}" data-a="svmenu">${bdg}<span>${esc(s.name)}</span>▾</button>`+(isAdminOf(s.id)&&!ls.get('blaps-nobanhint-'+s.id,0)?`<div class="banhint"><button type="button" data-a="svbanner" data-v="${esc(s.id)}">🖼 Add a server banner</button><button type="button" class="x" data-a="banhintx" data-v="${esc(s.id)}" aria-label="Hide">✕</button></div>`:'');
+    const bl=boostLvl(s),bdg=(bl?`<span class="bstb" title="Boost level ${bl}">💎${bl}</span>`:'')+svLvlTag(s),glow=!featOff('levels')&&!s.levelsOff&&svLvl(s).l>=4?' svglow':'';h=okImg(s.banner)?`<button class="sban ${bl?'boosted':''}${glow}" data-a="svmenu" style="${bannerBg(s.banner)}">${bdg}<span style="flex:1">${esc(s.name)}</span>▾</button>`:`<button class="shead hb ${bl?'boosted':''}${glow}" data-a="svmenu">${bdg}<span>${esc(s.name)}</span>▾</button>`+(isAdminOf(s.id)&&!ls.get('blaps-nobanhint-'+s.id,0)?`<div class="banhint"><button type="button" data-a="svbanner" data-v="${esc(s.id)}">🖼 Add a server banner</button><button type="button" class="x" data-a="banhintx" data-v="${esc(s.id)}" aria-label="Hide">✕</button></div>`:'');
     const groups={};cs.forEach(c=>{const g=(c.cat||'').trim()||(c.type==='voice'?'Voice channels':'Text channels');(groups[g]=groups[g]||[]).push(c)});
     const gnames=Object.keys(groups).sort((a,b)=>(a==='Voice channels')-(b==='Voice channels'));
     const up=(S.events||[]).filter(e=>+e.start+3*3600000>Date.now());const soon=up.find(e=>+e.start-Date.now()<3600000);
@@ -1358,6 +1390,7 @@ function renderMsgs(forceBottom,smooth){
     if(!q&&!S.divDone&&S.lastReadBefore&&ts>S.lastReadBefore&&m.a!==S.me&&!m.sys){out+='<div class="newdiv"><span>NEW</span></div>';S.divDone=1}
     if(m.sys==='pollend'){out+=`<div class="msg sysm" data-id="${esc(m.id)}" id="m-${esc(m.id)}"><span class="sysi">📊</span><div>Poll ended: <b class="plink" data-a="jump" data-v="${esc(String(m.pid||''))}">${esc(String(m.q||'').slice(0,200))}</b> — ${arr(m.win).length?`🏆 ${arr(m.win).map(w=>'<b>'+esc(String(w).slice(0,80))+'</b>').join(' and ')} ${arr(m.win).length>1?'tied':'won'}`:'nobody voted'} <span class="amute">(${+m.nv||0} vote${+m.nv===1?'':'s'})</span> <time>${fmtT(ts)}</time></div></div>`;prev=null;continue}
     if(m.sys==='bday'){out+=`<div class="msg sysm bdm" data-id="${esc(m.id)}" id="m-${esc(m.id)}"><span class="sysi">🎂</span><div>🎉 Happy birthday <b data-a="prof" data-v="${esc(m.a)}">${nm(m.a,'inherit')}</b>! 🎈🥳 <time>${fmtT(ts)}</time></div></div>`;prev=null;continue}
+    if(m.sys==='svlvl'){const L=Math.min(6,Math.max(1,parseInt(m.st)||1));out+=`<div class="msg sysm svlm" data-id="${esc(m.id)}" id="m-${esc(m.id)}"><span class="sysi">${L>=6?'🌟':'🏰'}</span><div>The server reached <b>Level ${L}</b>! ${esc(SVL_PERKS[L]?.[1]||'')} unlocked. Thanks to <b data-a="prof" data-v="${esc(m.a)}">${nm(m.a,'inherit')}</b> for the last push. <button type="button" class="linkb" data-a="svlevel" data-v="${esc(S.sid||'')}">See perks</button> <time>${fmtT(ts)}</time></div></div>`;prev=null;continue}
     if(m.sys==='lvl'){out+=`<div class="msg sysm" data-id="${esc(m.id)}" id="m-${esc(m.id)}"><span class="sysi">⭐</span><div><b data-a="prof" data-v="${esc(m.a)}">${nm(m.a,'inherit')}</b> reached <b>Level ${esc(String(m.st||'').slice(0,4))}</b>! <time>${fmtT(ts)}</time></div></div>`;prev=null;continue}
     if(m.sys==='g'){out+=`<div class="msg sysm" data-id="${esc(m.id)}" id="m-${esc(m.id)}"><span class="sysi">👥</span><div><b data-a="prof" data-v="${esc(m.a)}">${nm(m.a,'inherit')}</b> ${esc(String(m.st||'').slice(0,200))} <time>${fmtT(ts)}</time></div></div>`;prev=null;continue}
     if(m.sys==='join'){out+=`<div class="msg sysm" data-id="${esc(m.id)}" id="m-${esc(m.id)}"><span class="sysi">👋</span><div><b data-a="prof" data-v="${esc(m.a)}">${nm(m.a,'inherit')}</b> just joined the server! <time>${fmtT(ts)}</time>${okImg(curServer()?.welcome?.img)?`<img class="welimg" src="${okImg(curServer().welcome.img)}" alt="Welcome picture">`:''}</div></div>`;prev=null;continue}
@@ -1478,7 +1511,7 @@ function renderDiscover(box){
   const list=S.servers.filter(s=>s.public&&!arr(s.banned).includes(S.me)&&(cat==='Home'||(s.category||'Other')===cat)&&(!q||(s.name+' '+(s.desc||'')).toLowerCase().includes(q))).sort((a,b)=>(!!b.featured-!!a.featured)||(boostLvl(b)-boostLvl(a))||memberCount(b.id)-memberCount(a.id));
   box.innerHTML=`<div class="disc"><div class="dhero"><h2>${cat==='Home'?'FIND YOUR COMMUNITY<br>ON BLAPS':esc(cat.toUpperCase())}</h2><p>${cat==='Home'?'From gaming, to music, to learning, there\'s a place for you.':'Public '+esc(cat)+' servers on Blaps.'}</p></div>
     <h3 class="dh">${q?'Search results':cat==='Home'?'Featured servers':esc(cat)+' servers'}</h3>
-    <div class="dgrid">${list.map(s=>{const j=joined().includes(s.id);return `<div class="dcard"><div class="bn" style="${bannerBg(s.banner,s.color)}"></div><div class="ic" style="background:${okImg(s.icon)?'transparent':col(s.color)}">${svIcon(s)}</div><div class="bd"><h3>${s.featured?'⭐ ':''}${svVerified(s.id)?'✅ ':''}${esc(s.name)} ${svBoostTag(s)}</h3><p>${esc(s.desc||'A Blaps server.')}</p><div class="st"><span><i style="background:var(--ok)"></i>${onlineCount(s.id)} Online</span><span><i style="background:var(--off)"></i>${memberCount(s.id)} Members</span></div>${j?`<button class="btn gray sm" data-a="sv" data-v="${esc(s.id)}">Open</button>`:S.canWrite?`<button class="btn ok sm" data-a="joinsv" data-v="${esc(s.id)}">Join server</button>`:''}</div></div>`}).join('')||`<div class="empty" style="grid-column:1/-1">${q?'No servers match that search.':cat==='Home'?'No public servers yet. Server owners can list theirs in Server Settings → Discovery.':'No '+esc(cat)+' servers yet. Owners pick a category in Server Settings → Discovery.'}</div>`}</div></div>`;
+    <div class="dgrid">${list.map(s=>{const j=joined().includes(s.id);return `<div class="dcard${!featOff('levels')&&!s.levelsOff&&svLvl(s).l>=5?' gold':''}"><div class="bn" style="${bannerBg(s.banner,s.color)}"></div><div class="ic" style="background:${okImg(s.icon)?'transparent':col(s.color)}">${svIcon(s)}</div><div class="bd"><h3>${s.featured?'⭐ ':''}${svVerified(s.id)?'✅ ':''}${esc(s.name)} ${svBoostTag(s)}${svLvlTag(s)}${!featOff('levels')&&!s.levelsOff&&svLvl(s).l>=6?'<span class="svlt leg">LEGENDARY</span>':''}</h3><p>${esc(s.desc||'A Blaps server.')}</p><div class="st"><span><i style="background:var(--ok)"></i>${onlineCount(s.id)} Online</span><span><i style="background:var(--off)"></i>${memberCount(s.id)} Members</span></div>${j?`<button class="btn gray sm" data-a="sv" data-v="${esc(s.id)}">Open</button>`:S.canWrite?`<button class="btn ok sm" data-a="joinsv" data-v="${esc(s.id)}">Join server</button>`:''}</div></div>`}).join('')||`<div class="empty" style="grid-column:1/-1">${q?'No servers match that search.':cat==='Home'?'No public servers yet. Server owners can list theirs in Server Settings → Discovery.':'No '+esc(cat)+' servers yet. Owners pick a category in Server Settings → Discovery.'}</div>`}</div></div>`;
 }
 
 /* ---------- voice ---------- */
@@ -2158,7 +2191,7 @@ function renderUS(){
     ${tog('sbOff','Mute the soundboard','Don\'t play soundboard sounds other people send in voice.',!!S.prefs.sbOff)}
     ${tog('typSnd','Typing sounds','Soft clicks when a friend is typing in your DM.',S.prefs.typSnd!==false)}
     ${tog('tts','Read /tts messages aloud','When someone sends a /tts message, your browser reads it out.',S.prefs.tts!==false)}
-    <div class="setrow"><span><b>Desktop notifications</b><small>${window.Notification&&Notification.permission==='granted'&&S.prefs.desktop?'On. You\'ll get system notifications when Blaps is in the background.':'Get system notifications when Blaps is in the background. Your browser may not allow this inside Claude.'}</small></span><button class="btn gray sm" data-a="desknotif">${window.Notification&&Notification.permission==='granted'&&S.prefs.desktop?'Turn off':'Turn on'}</button></div>
+    <div class="setrow"><span><b>Desktop notifications</b><small>${window.Notification&&Notification.permission==='granted'&&S.prefs.desktop?(window.blapsPushOn?'On. You\'ll get notified about DMs and @mentions even when Blaps is closed.':'On. You\'ll get system notifications when Blaps is in the background.'):'Get system notifications when Blaps is in the background. Your browser may not allow this inside Claude.'}</small></span><button class="btn gray sm" data-a="desknotif">${window.Notification&&Notification.permission==='granted'&&S.prefs.desktop?'Turn off':'Turn on'}</button></div>
     <div class="setrow"><span><b>Test it</b><small>Play the ping and show a sample pop-up.</small></span><button class="btn gray sm" data-a="testnotif">Send a test</button></div>
     ${tog('titleCount','Unread badge in the tab title','Shows how many DMs are waiting, like (2) Blaps.',S.prefs.titleCount!==false)}
     ${tog('highlight','Highlight messages that mention me','Messages with @yourname, @everyone or @here get a yellow highlight.',S.prefs.highlight!==false)}`;
@@ -2217,7 +2250,7 @@ function renderUS(){
       <label class="l">Birthday <small style="font-weight:400">(month and day only, no year)</small></label><div style="display:flex;gap:8px"><select class="in" id="bdm" style="max-width:150px"><option value="">Month</option>${['January','February','March','April','May','June','July','August','September','October','November','December'].map((n,i)=>`<option value="${String(i+1).padStart(2,'0')}" ${String(d.bday||'').slice(0,2)===String(i+1).padStart(2,'0')?'selected':''}>${n}</option>`).join('')}</select><select class="in" id="bdd" style="max-width:100px"><option value="">Day</option>${Array.from({length:31},(_,i)=>String(i+1).padStart(2,'0')).map(x=>`<option ${String(d.bday||'').slice(3)===x?'selected':''}>${x}</option>`).join('')}</select></div>
       <label class="l" for="dun">Username</label><input class="in" id="dun" maxlength="24" placeholder="${esc(uname(S.me))}" value="${esc(d.username||'')}"><small style="color:var(--mute)">Letters, numbers, _ and . only. Shows as @${esc(uname(S.me))}.</small>
       <label class="l" for="dpr">Pronouns</label><input class="in" id="dpr" maxlength="40" placeholder="Add your pronouns" value="${esc(d.pronouns||'')}">
-      <label class="l" for="dsgt">🎵 Profile song</label><div style="display:flex;gap:8px"><input class="in" id="dsgt" maxlength="60" placeholder="Song name" value="${esc(d.songT||'')}"><input class="in" id="dsga" maxlength="60" placeholder="Artist" value="${esc(d.songA||'')}"></div>
+      <label class="l" for="dsgt">🎵 Profile song</label><div style="display:flex;gap:8px"><input class="in" id="dsgt" maxlength="60" placeholder="Song name" value="${esc(d.songT||'')}"><input class="in" id="dsga" maxlength="60" placeholder="Artist" value="${esc(d.songA||'')}"><button type="button" class="btn gray sm" id="sgfind" style="flex:none">🔎 Find</button></div><div id="sgres" class="amute" style="font-size:13px;margin-top:6px">Saving plays a 30-second preview on your profile.</div>
       <label class="l">Avatar</label><div class="upl"><button type="button" class="btn sm" id="upa">Change avatar</button>${okImg(d.avatar)?'<button type="button" class="btn ghost sm" id="rma">Remove avatar</button>':''}</div>
       <label class="l">Profile banner</label><div class="upl"><button type="button" class="btn sm" id="upb">Change banner</button>${okImg(d.banner)?'<button type="button" class="btn ghost sm" id="rmb">Remove banner</button>':''}</div>
       <label class="l">Banner colour</label>${swatches(col(d.bannerColor||d.color),'bsw')}
@@ -2286,8 +2319,16 @@ function bindProfile(){
     const un=String(d.username||'').toLowerCase().replace(/[^a-z0-9_.]/g,'').slice(0,24);d.username=un;
     if(blocked(d.songT||'')||blocked(d.songA||''))return modWarn();
     if(un&&Object.entries(S.profiles).some(([k,v])=>k!==S.me&&String(v.username||'').toLowerCase()===un))return toast('@'+un+' is taken. Try another username.');const patch={};keys.forEach(k=>patch[k]=k==='name'?d.name.trim():(d[k]||''));
-    $('#svp').disabled=true;await saveMe(patch);toast('Profile saved!');S.draft={...myP(),...patch};renderUS()};
+    $('#svp').disabled=true;
+    if((patch.songT||'')!==(orig.songT||'')||(patch.songA||'')!==(orig.songA||'')||(patch.songT&&!songUrl(orig.songP))){const f=patch.songT?await songLookup(patch.songT,patch.songA):null;patch.songP=f?f.p:'';patch.songArt=f?f.art:''}
+    await saveMe(patch);toast('Profile saved!');S.draft={...myP(),...patch};renderUS()};
   prev();
+  const sgf=$('#sgfind');if(sgf)sgf.onclick=async()=>{const t=($('#dsgt').value||'').trim(),a=($('#dsga').value||'').trim(),out=$('#sgres');if(!t){out.textContent='Type a song name first.';return}
+    sgf.disabled=true;out.textContent='Looking…';const f=await songLookup(t,a);sgf.disabled=false;
+    if(!f){out.textContent="Couldn't find a preview for that. It will still show on your profile with a Listen link.";return}
+    out.innerHTML=`${f.art?`<img src="${esc(f.art)}" alt="" style="width:36px;height:36px;border-radius:6px;vertical-align:middle;margin-right:8px">`:''}Found <b>${esc(f.t)}</b> by ${esc(f.a)}. <button type="button" class="btn gray sm" id="sgtry">▶ Preview</button> <button type="button" class="btn sm" id="sguse">Use this</button>`;
+    let au=null;$('#sgtry').onclick=()=>{if(au&&!au.paused){au.pause();$('#sgtry').textContent='▶ Preview';return}au=au||new Audio(f.p);au.volume=.6;au.play().catch(()=>{});$('#sgtry').textContent='⏸ Stop'};
+    $('#sguse').onclick=()=>{if(au)au.pause();$('#dsgt').value=f.t;$('#dsga').value=f.a;$('#dsgt').dispatchEvent(new Event('input',{bubbles:true}));$('#dsga').dispatchEvent(new Event('input',{bubbles:true}));out.textContent='👍 Now hit Save.'}};
 }
 function decoMaker(d,onDone){
   let tab=(decoCustom(d)||{}).type||'build';
@@ -2542,7 +2583,9 @@ function checkOpenChat(changes){if(!document.hidden)return;const isDM=S.view==='
   for(const ch of changes){if(ch.type!=='added')continue;const m=ch.doc.data();if(!m||m.a===S.me||(+m.ts||0)<=S.notifStart)continue;
     if(isDM||mentionsMe(m.t)){const key=chatKey();notify({key:(isDM?'dm|':'men|')+S.me+'|'+key+'|'+m.ts,from:m.a,title:isDM?'Direct message':'Mentioned you in #'+(curChannel()?.name||''),text:nsfwT(m,'📷 Image'),kind:isDM?'dm':'men',go:()=>{}})}}}
 async function askDesktop(){if(!window.Notification)return toast("This browser doesn't support desktop notifications.");
-  try{const r=await Notification.requestPermission();S.prefs.desktop=r==='granted';savePrefs();toast(r==='granted'?'Desktop notifications are on.':'Your browser blocked notifications for this page.');if(!$('#full').hidden)renderUS()}catch(e){toast('Your browser blocked notifications for this page.')}}
+  try{const r=await Notification.requestPermission();S.prefs.desktop=r==='granted';savePrefs();
+    if(r==='granted'&&window.blapsPushOn){try{await window.blapsPushOn();toast('🔔 Notifications are on, even when Blaps is closed.')}catch(e){toast('Desktop notifications are on while Blaps is open. '+(e.message||''))}}
+    else toast(r==='granted'?'Desktop notifications are on.':'Your browser blocked notifications for this page.');if(!$('#full').hidden)renderUS()}catch(e){toast('Your browser blocked notifications for this page.')}}
 
 /* ---------- owner: watch the other accounts in the tabs ---------- */
 S.altDMs={};S.altUn={};S.altKey='';
@@ -2852,7 +2895,7 @@ function svMenu(sid,anchor,ev,sub){const s=svById(sid);if(!s)return;const own=s.
   else if(sub==='copy')h=back+`<button data-a="svcopy" data-v="${esc(sid+'|id')}"><span>Copy Server ID</span></button><button data-a="svcopy" data-v="${esc(sid+'|name')}"><span>Copy Server Name</span></button><button data-a="svcopy" data-v="${esc(sid+'|link')}"><span>Copy Invite Link</span></button>`;
   else if(sub==='security')h=back+`<button data-a="svsec" data-v="${esc(sid+'|inv')}"><span>${s.invPaused?'Resume invites':'Pause invites'}</span></button><button data-a="svsec" data-v="${esc(sid+'|lock')}" class="red"><span>${s.lock?'End lockdown':'Lockdown (only admins can chat)'}</span></button>`;
   else h=`<button data-a="svmread" data-v="${esc(sid)}"><span>Mark As Read</span></button><hr>
-    <button data-a="svinv" data-v="${esc(sid)}" style="color:#8e7dff"><span>Invite to Server</span></button><button data-a="svlb" data-v="${esc(sid)}"><span>🏆 Leaderboard</span></button>${featOff('boosts')?'':`<button data-a="boost" data-v="${esc(sid)}"><span>💎 Boost Server</span>${boostLvl(s)?`<span class="chev">Lvl ${boostLvl(s)}</span>`:''}</button>`}<hr>
+    <button data-a="svinv" data-v="${esc(sid)}" style="color:#8e7dff"><span>Invite to Server</span></button><button data-a="svlb" data-v="${esc(sid)}"><span>🏆 Leaderboard</span></button>${featOff('levels')?'':`<button data-a="svlevel" data-v="${esc(sid)}"><span>${svLvl(s).l>=6?'🌟':'⭐'} Server Level</span><span class="chev">Lvl ${svLvl(s).l}</span></button>`}${featOff('boosts')?'':`<button data-a="boost" data-v="${esc(sid)}"><span>💎 Boost Server</span>${boostLvl(s)?`<span class="chev">Lvl ${boostLvl(s)}</span>`:''}</button>`}<hr>
     ${muted?`<button data-a="svunmute" data-v="${esc(sid)}"><span>Unmute Server<small>${m===-1?'Muted until you turn it back on':'Muted until '+new Date(m).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</small></span></button>`:`<button data-a="svsub" data-v="${esc(sid+'|mute')}"><span>Mute Server</span><span class="chev">›</span></button>`}
     <button data-a="svsub" data-v="${esc(sid+'|notif')}"><span>Notification Settings<small>${{all:'All messages',mentions:'Only @mentions',none:'Nothing'}[notifMode(sid)]}</small></span><span class="chev">›</span></button><hr>
     ${adm?`<button data-a="svsub" data-v="${esc(sid+'|settings')}"><span>Server Settings</span><span class="chev">›</span></button><button data-a="svbanner" data-v="${esc(sid)}"><span>🖼 ${okImg(s.banner)?'Change':'Add'} Server Banner</span></button>`:''}
@@ -3176,7 +3219,8 @@ const today=()=>new Date().toDateString();
 const ptsOf=uid=>Math.max(0,+prof(uid).pts||0);
 async function awardChat(dest,text){const p=myP();if(!S.profiles[S.me])return;const now=Date.now(),patch={};
   if(dest.kind==='ch'&&!featOff('levels')){const s=svById(dest.sid);if(s&&!s.levelsOff&&now-(S.xpCd?.[dest.sid]||0)>60000){S.xpCd={...(S.xpCd||{}),[dest.sid]:now};const old=xpIn(S.me,dest.sid),gain=15+Math.floor(Math.random()*11),nw=old+gain;patch.xp={...(p.xp||{}),[dest.sid]:nw};
-    const a=lvlOf(old).l,b=lvlOf(nw).l;if(b>a)setTimeout(()=>{levelUp(b,s);if(s.lvlAnnounce!==false)postTo(dest,{sys:'lvl',st:String(b)}).catch(()=>{})},400)}}
+    const a=lvlOf(old).l,b=lvlOf(nw).l;if(b>a)setTimeout(()=>{levelUp(b,s);if(s.lvlAnnounce!==false)postTo(dest,{sys:'lvl',st:String(b)}).catch(()=>{})},400);
+    const svx=svXPOf(s.id),sa=svLvlFromXP(svx).l,sb=svLvlFromXP(svx+gain).l;if(sb>sa&&!p.test)setTimeout(()=>{svLevelUp(sb,s);postTo(dest,{sys:'svlvl',st:String(sb)}).catch(()=>{})},1200)}}
   if(now-(S.ptCd||0)>60000){const pd=p.ptsDay&&p.ptsDay.d===today()?p.ptsDay:{d:today(),n:0};if(pd.n<100){S.ptCd=now;patch.pts=ptsOf(S.me)+2;patch.ptsDay={d:today(),n:pd.n+2}}}
   if(Object.keys(patch).length)saveMe(patch);trackStats(dest,text)}
 function levelUp(l,s){const el=document.createElement('div');el.className='lvlup';el.innerHTML=`<div class="lvlc"><div class="lvlb">⭐</div><b>Level ${l}!</b><small>in ${esc(s.name)}</small></div>`;document.body.appendChild(el);ping('men');setTimeout(()=>el.classList.add('out'),2600);setTimeout(()=>el.remove(),3200)}
@@ -3254,7 +3298,23 @@ Object.entries(SHOPB).forEach(([k,[i,n]])=>{BADGES['s_'+k]=[i,n,'Bought in the B
 const BOOST_COST=500,BOOST_DAYS=30;
 const boostsOf=s=>arr(s&&s.boosts).filter(b=>b&&b.by&&+b.at>Date.now()-BOOST_DAYS*864e5);
 const boostLvl=s=>{const n=boostsOf(s).length;return n>=6?3:n>=3?2:n>=1?1:0};
-const emojiCap=s=>[50,50,100,150][boostLvl(s)],stickerCap=s=>[30,30,60,90][boostLvl(s)];
+/* ---------- server levels ---------- */
+const SVL_XP=[0,300,1000,2500,5000,10000,20000];
+const SVL_PERKS=[null,['⭐','Level badge','Your server shows its level in the sidebar and in Discover.'],['😀','+25 emoji slots','Room for 25 more custom emoji.'],['🎨','+15 sticker slots','Room for 15 more stickers.'],['✨','Glowing server name','The server name glows at the top of the channel list.'],['🏅','Gold Discover card','A gold border on your Discover card, plus 25 more emoji slots.'],['🌟','Legendary server','A Legendary tag and 15 more sticker slots.']];
+const svXPOf=sid=>Object.entries(S.profiles).reduce((t,[id,p])=>p&&!p.test&&!p.bot?t+xpIn(id,sid):t,0);
+function svLvlFromXP(x){let l=0;while(l<SVL_XP.length-1&&x>=SVL_XP[l+1])l++;const top=l>=SVL_XP.length-1;return {l,xp:x,cur:x-SVL_XP[l],need:top?0:SVL_XP[l+1]-SVL_XP[l],top}}
+const svLvl=s=>svLvlFromXP(s?svXPOf(s.id):0);
+const svLvlTag=s=>{if(!s||featOff('levels')||s.levelsOff)return'';const L=svLvl(s).l;return L?`<span class="svlt ${L>=6?'leg':''}" title="Server level ${L}">${L>=6?'🌟':'⭐'}${L}</span>`:''};
+const emojiCap=s=>[50,50,100,150][boostLvl(s)]+[0,0,25,25,25,50,50][svLvl(s).l],stickerCap=s=>[30,30,60,90][boostLvl(s)]+[0,0,0,15,15,15,30][svLvl(s).l];
+function svLevelDialog(sid){const s=svById(sid);if(!s)return;const L=svLvl(s);
+  const top=Object.keys(S.profiles).filter(id=>!prof(id).test&&!prof(id).bot&&xpIn(id,sid)>0).sort((a,b)=>xpIn(b,sid)-xpIn(a,sid)).slice(0,5);
+  dialog(`<h2>${L.l>=6?'🌟':'⭐'} ${esc(s.name)} · Level ${L.l}</h2><p>The server levels up as members chat. Every message that earns XP for someone also counts toward the server.</p>
+    <div class="svlbar"><i style="width:${L.top?100:Math.round(L.cur/L.need*100)}%"></i></div><p class="amute" style="margin-top:6px">${L.top?`Max level reached with ${L.xp.toLocaleString()} XP. Legendary!`:`${L.xp.toLocaleString()} / ${SVL_XP[L.l+1].toLocaleString()} XP to Level ${L.l+1}`}</p>
+    <h3 class="sec">Perks</h3>${SVL_PERKS.slice(1).map((pk,i)=>`<div class="lrow svperk ${L.l>i?'on':''}"><span class="svpe">${L.l>i?pk[0]:'🔒'}</span><div class="t"><b>Level ${i+1}: ${esc(pk[1])}</b><small>${esc(pk[2])}</small></div>${L.l>i?'<span class="svok">Unlocked</span>':`<small class="amute">${SVL_XP[i+1].toLocaleString()} XP</small>`}</div>`).join('')}
+    ${top.length?`<h3 class="sec">Top chatters</h3>${top.map((id,i)=>`<div class="lrow">${['🥇','🥈','🥉','4','5'][i]} ${av(id,'s',true)}<div class="t"><b>${esc(prof(id).name)}</b><small>${xpIn(id,sid).toLocaleString()} XP</small></div></div>`).join('')}`:''}
+    ${s.levelsOff?'<p class="amute"><b>Levels are turned off in this server</b>, so it isn\'t earning XP right now.</p>':''}
+    <div class="row"><button type="button" class="btn gray" data-a="svlb" data-v="${esc(sid)}">🏆 Full leaderboard</button><button type="button" class="btn" data-close>Done</button></div>`,null,{wide:true})}
+function svLevelUp(l,s){const el=document.createElement('div');el.className='lvlup';el.innerHTML=`<div class="lvlc"><div class="lvlb">${l>=6?'🌟':'🏰'}</div><b>${esc(s.name)} is Level ${l}!</b><small>${esc(SVL_PERKS[l]?.[1]||'')} unlocked</small></div>`;document.body.appendChild(el);setTimeout(()=>el.classList.add('out'),3000);setTimeout(()=>el.remove(),3600)}
 async function boostServer(sid){const s=svById(sid);if(!s)return;if(featOff('boosts'))return toast('Boosts are turned off right now.');if(ptsOf(S.me)<BOOST_COST)return toast(`Boosting costs 🪙 ${BOOST_COST}. You have ${ptsOf(S.me)}.`);
   confirmDialog(`Boost ${s.name}?`,`Spend 🪙 ${BOOST_COST} Blaps Points to boost this server for ${BOOST_DAYS} days. Boosts unlock perks for everyone in it.`,'Boost',async()=>{
     await saveMe({pts:ptsOf(S.me)-BOOST_COST});await S.db.collection('servers').doc(sid).update({boosts:[...boostsOf(s),{by:S.me,at:Date.now()}].slice(-50)});
@@ -3493,8 +3553,22 @@ function playSB(k){if(S.prefs.sbOff)return;let c;try{c=sbCtx()}catch(e){return}
   if(k==='drumroll'){for(let i=0;i<24;i++)sbNoise(c,{t0:i*.05,d:.05,v:.15+i*.008,lp:2500});sbTone(c,{f:150,f2:60,t0:1.25,d:.3,v:.6});sbNoise(c,{t0:1.25,d:1,v:.25,hp:5000})}}
 function soundboardHTML(inIt){if(!inIt)return'';return `<div class="sboard"><div class="sbh"><b>🔊 Soundboard</b><small>Everyone in this voice channel with Blaps open hears it.</small></div><div class="sbg">${SB.map(([k,e,l])=>`<button class="sbb" data-a="sbplay" data-v="${k}"><span>${e}</span>${l}</button>`).join('')}</div></div>`}
 /* ---------- profile song ---------- */
-function songCard(id){const p=prof(id),t=String(p.songT||'').trim().slice(0,60);if(!t)return'';const a=String(p.songA||'').trim().slice(0,60);
-  return `<div class="songc"><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="sgt"><small>🎵 Profile song</small><b>${esc(t)}</b>${a?`<span>${esc(a)}</span>`:''}</div><a class="btn gray sm" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(t+' '+a)}">▶ Listen</a></div>`}
+const SONGOK=/^https:\/\/[a-z0-9.-]+\.(apple|mzstatic)\.com\/[^\s"'<>]+$/;
+const songUrl=u=>SONGOK.test(String(u||''))?String(u):'';
+async function songLookup(t,a){const q=(t+' '+(a||'')).trim();if(!q)return null;
+  try{const r=await fetch('https://itunes.apple.com/search?media=music&entity=song&limit=5&term='+encodeURIComponent(q));const j=await r.json();
+    const list=(j.results||[]).filter(x=>songUrl(x.previewUrl));if(!list.length)return null;
+    const lo=s=>String(s||'').toLowerCase();const best=list.find(x=>lo(x.trackName).includes(lo(t))&&(!a||lo(x.artistName).includes(lo(a))))||list[0];
+    return {p:best.previewUrl,art:songUrl(String(best.artworkUrl100||'').replace('100x100bb','200x200bb')),t:String(best.trackName||'').slice(0,60),a:String(best.artistName||'').slice(0,60)}}catch(e){return null}}
+let songAudio=null,songWho=null;
+function songToggle(id){const u=songUrl(prof(id).songP);if(!u)return;
+  if(songAudio&&songWho===id&&!songAudio.paused){songAudio.pause();return songSync()}
+  if(songAudio)songAudio.pause();songAudio=new Audio(u);songAudio.volume=.6;songWho=id;
+  songAudio.onended=songAudio.onpause=songSync;songAudio.onplay=songSync;songAudio.play().catch(()=>toast("Couldn't play that song right now."));songSync()}
+function songSync(){document.querySelectorAll('.songc[data-sid]').forEach(el=>{const on=songAudio&&!songAudio.paused&&songWho===el.dataset.sid;el.classList.toggle('playing',!!on);const b=el.querySelector('.sgp');if(b){b.textContent=on?'⏸':'▶';b.setAttribute('aria-label',on?'Pause song':'Play song')}})}
+function songCard(id){const p=prof(id),t=String(p.songT||'').trim().slice(0,60);if(!t)return'';const a=String(p.songA||'').trim().slice(0,60),pv=songUrl(p.songP),art=songUrl(p.songArt);
+  const on=songAudio&&!songAudio.paused&&songWho===id;
+  return `<div class="songc ${on?'playing':''}" data-sid="${esc(id)}">${art?`<img class="sgart" src="${esc(art)}" alt="" loading="lazy">`:''}<div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="sgt"><small>🎵 Profile song</small><b>${esc(t)}</b>${a?`<span>${esc(a)}</span>`:''}</div>${pv?`<button type="button" class="sgp" data-a="songplay" data-v="${esc(id)}" aria-label="${on?'Pause song':'Play song'}">${on?'⏸':'▶'}</button>`:`<a class="btn gray sm" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(t+' '+a)}">▶ Listen</a>`}</div>`}
 /* ---------- poll winners ---------- */
 function pollAnnounce(){if(!S.canWrite||!chatPath())return;const now=Date.now();
   for(const m of S.msgs){const P=m.poll;if(!P||typeof P!=='object'||P.ann||now<(+P.ends||Infinity)||now-(+P.ends)>864e5*3)continue;
@@ -3773,7 +3847,7 @@ const ACT={
     if(!r||!/^(servers\/[\w-]+\/channels\/[\w-]+|dms\/[\w~-]+)\/msgs$/.test(String(r.path))||!/^[\w-]+$/.test(String(r.mid)))return toast("That message can't be found.");
     confirmDialog('Delete the reported message?','It is removed for everyone, and the report is marked done.','Delete',async()=>{await S.db.collection(r.path).doc(r.mid).delete();await resolveReport(b,i)})},
   whatsnew:()=>{closePop();whatsNew()},
-  desknotif:()=>{if(S.prefs.desktop){S.prefs.desktop=false;savePrefs();renderUS()}else askDesktop()},
+  desknotif:()=>{if(S.prefs.desktop){S.prefs.desktop=false;savePrefs();if(window.blapsPushOff)window.blapsPushOff();renderUS()}else askDesktop()},
   testnotif:()=>{S.notified.delete('test');const q=S.prefs.notify;S.prefs.notify=true;notify({key:'test',from:S.me,title:'Test notification',text:'This is what a ping looks like!',kind:'men'});S.prefs.notify=q;S.notified.delete('test')},
   setdnd:v=>{const ms=+v;saveMe({presence:'dnd',dndUntil:ms?Date.now()+ms:null});closePop();toast('⛔ Do Not Disturb is on'+(ms?' until '+new Date(Date.now()+ms).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}):'')+'. Pings and pop-ups are muted.')},
   dndoff:()=>{saveMe({presence:'online',dndUntil:null});closePop();toast('Do Not Disturb is off')},
@@ -3792,7 +3866,7 @@ const ACT={
   svunmute:v=>{setSvPref(v,{mute:0});closePop();toast('Server unmuted')},
   svnotif:v=>{const [sid,k]=v.split('|');setSvPref(sid,{notif:k});closePop();toast({all:'You\'ll be pinged for every message',mentions:'You\'ll only be pinged for @mentions',none:'No pings from this server'}[k])},
   svss:v=>{const [sid,k]=v.split('|');closePop();if(S.sid!==sid)go('server',sid);openSS(k)},
-  svpriv:v=>privDialog(v),banhintx:v=>{ls.set('blaps-nobanhint-'+v,1);renderSide()},svbanner:v=>{closePop();if(S.sid!==v)go('server',v);openSS('profile');setTimeout(()=>{const b=$('#upsb');if(b){b.scrollIntoView({block:'center'});b.classList.add('pulse');b.focus()}},300)},svnick:v=>nickDialog(v),
+  svpriv:v=>privDialog(v),svlevel:v=>{closePop();svLevelDialog(v||S.sid)},songplay:v=>songToggle(v),banhintx:v=>{ls.set('blaps-nobanhint-'+v,1);renderSide()},svbanner:v=>{closePop();if(S.sid!==v)go('server',v);openSS('profile');setTimeout(()=>{const b=$('#upsb');if(b){b.scrollIntoView({block:'center'});b.classList.add('pulse');b.focus()}},300)},svnick:v=>nickDialog(v),
   weartag:v=>{const on=myP().stag===v;closePop();saveMe({stag:on?null:v}).then(()=>{toast(on?'Server tag taken off':'🏷 You\'re wearing the server tag!');if(!$('#full').hidden&&S.fullMode==='ss')setTimeout(renderSS,300)})},
   svnewch:v=>{closePop();if(S.sid!==v)go('server',v);channelDialog()},svnewcat:v=>{closePop();if(S.sid!==v)go('server',v);categoryDialog()},svevent:v=>{closePop();if(S.sid!==v)go('server',v);eventDialog()},
   svmove:v=>{const [sid,k]=v.split('|');const all=joined(),i=all.indexOf(sid),j=all.filter(x=>x!==sid);const ni=k==='top'?0:k==='bottom'?j.length:k==='up'?Math.max(0,i-1):Math.min(j.length,i+1);j.splice(ni,0,sid);saveMe({joined:j});closePop()},
