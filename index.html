@@ -129,13 +129,29 @@ function mailDialog(){if(document.getElementById('sbmaild'))return;const d=docum
     btn.disabled=true;btn.textContent='One sec…';
     try{const r=await sb.auth.updateUser({email:em},{emailRedirectTo:HERE});
       if(r.error){show(/already|registered|exists/i.test(r.error.message)?'That email is already on another Blaps account.':nice(r.error));return}
-      const done=r.data?.user?.email===em;
-      f.innerHTML=done?`<h1>✅ Email added</h1><p class="sbsub">From now on, log in with <b>${esc(em)}</b> and your password.</p><button type="button" class="sbbtn" data-x="1">Got it</button>`
-        :`<h1>📬 Check your inbox</h1><p class="sbsub">We sent a link to <b>${esc(em)}</b>. Click it to finish adding your email. After that, log in with your email.</p><button type="button" class="sbbtn" data-x="1">Got it</button>`;
-      f.querySelector('[data-x]').onclick=()=>d.remove();
-      if(done)document.getElementById('sbmail')?.remove();
+      if(r.data?.user?.email===em)return mailDone(f,em);
+      codeStep(f,em);
     }catch(x){show(nice(x))}finally{if(document.body.contains(btn)){btn.disabled=false;btn.textContent='Save email'}}}
   setTimeout(()=>d.querySelector('input')?.focus(),50)}
+function mailDone(f,em){f.innerHTML=`<h1>✅ Email added</h1><p class="sbsub">From now on, log in with <b>${esc(em)}</b> and your password.</p><button type="button" class="sbbtn" data-x="1">Got it</button>`;
+  f.querySelector('[data-x]').onclick=()=>document.getElementById('sbmaild')?.remove();document.getElementById('sbmail')?.remove()}
+function codeStep(f,em){
+  f.innerHTML=`<h1>📬 Check your email</h1><p class="sbsub">We sent a code to <b>${esc(em)}</b>. Type it here.</p>
+    <label for="sbcode">Code</label><input id="sbcode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" required>
+    <small class="sbhint">Can't find it? Check spam. The code works for 1 hour.</small>
+    <div class="sberr" role="alert" hidden></div>
+    <button class="sbbtn" type="submit">Verify</button>
+    <p class="sbswap"><button type="button" class="sblink" data-r="1">Send a new code</button> · <button type="button" class="sblink" data-x="1">Cancel</button></p>`;
+  const err=f.querySelector('.sberr'),btn=f.querySelector('.sbbtn'),show=m=>{err.textContent=m;err.hidden=!m};
+  f.querySelector('[data-x]').onclick=()=>document.getElementById('sbmaild')?.remove();
+  f.querySelector('[data-r]').onclick=async e=>{show('');e.target.disabled=true;const r=await sb.auth.updateUser({email:em},{emailRedirectTo:HERE});e.target.disabled=false;show(r.error?nice(r.error):'');if(!r.error)e.target.textContent='Sent! ✔'};
+  f.onsubmit=async e=>{e.preventDefault();show('');const code=f.querySelector('#sbcode').value.replace(/\D/g,'');
+    if(code.length<6)return show('Type the code from the email.');
+    btn.disabled=true;btn.textContent='Checking…';
+    try{const r=await sb.auth.verifyOtp({email:em,token:code,type:'email_change'});
+      if(r.error){show(/expired|invalid/i.test(r.error.message)?"That code is wrong or expired. Try again or send a new one.":nice(r.error));return}
+      mailDone(f,em)}catch(x){show(nice(x))}finally{if(document.body.contains(btn)){btn.disabled=false;btn.textContent='Verify'}}};
+  setTimeout(()=>f.querySelector('#sbcode')?.focus(),50)}
 window.blapsAddEmail=mailDialog;
 window.blapsSignOut=async()=>{try{await sb.auth.signOut()}catch(e){}location.reload()};
 
