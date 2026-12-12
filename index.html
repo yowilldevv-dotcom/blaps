@@ -136,9 +136,9 @@ function mailDialog(){if(document.getElementById('sbmaild'))return;const d=docum
 function mailDone(f,em){f.innerHTML=`<h1>✅ Email added</h1><p class="sbsub">From now on, log in with <b>${esc(em)}</b> and your password.</p><button type="button" class="sbbtn" data-x="1">Got it</button>`;
   f.querySelector('[data-x]').onclick=()=>document.getElementById('sbmaild')?.remove();document.getElementById('sbmail')?.remove()}
 function codeStep(f,em){
-  f.innerHTML=`<h1>📬 Check your email</h1><p class="sbsub">We sent a code to <b>${esc(em)}</b>. Type it here.</p>
+  f.innerHTML=`<h1>📬 Check your email</h1><p class="sbsub">We sent an email to <b>${esc(em)}</b>. Type the code from it here, or just click the link in it.</p>
     <label for="sbcode">Code</label><input id="sbcode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" required>
-    <small class="sbhint">Can't find it? Check spam. The code works for 1 hour.</small>
+    <small class="sbhint">Can't find it? Check spam. It works for 1 hour.</small>
     <div class="sberr" role="alert" hidden></div>
     <button class="sbbtn" type="submit">Verify</button>
     <p class="sbswap"><button type="button" class="sblink" data-r="1">Send a new code</button> · <button type="button" class="sblink" data-x="1">Cancel</button></p>`;
