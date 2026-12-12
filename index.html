@@ -45,6 +45,8 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}a{
 #sbinsthelp{position:fixed;inset:0;z-index:99998;display:grid;place-items:center;padding:20px;background:#000a;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
 #sbinsthelp .card{width:min(420px,100%);background:#1e1f24;border:1px solid #ffffff14;border-radius:18px;padding:24px}#sbinsthelp h2{margin:0 0 8px}#sbinsthelp li{margin:8px 0;color:#dbdee1}
 #sbinsthelp button{margin-top:14px;width:100%;background:#5b3df5;color:#fff;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:800;cursor:pointer}
+#sbupd{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:100000;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100vw - 24px);background:#1f8b4c;color:#fff;border-radius:12px;padding:10px 12px;font:14px Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 12px 40px #0009}
+#sbupd span{flex:1 1 200px}#sbupd button{border:0;border-radius:8px;padding:7px 12px;font:inherit;font-weight:800;cursor:pointer}#sbupd .go{background:#fff;color:#14532d}#sbupd .later{background:transparent;color:#fff;text-decoration:underline}
 #sbmail{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:99990;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100vw - 24px);background:#2b2410;border:1px solid #f0b23299;color:#ffe2a3;border-radius:12px;padding:10px 12px;font:14px Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 12px 40px #0009}
 #sbmail span{flex:1 1 220px}#sbmail button{border:0;border-radius:8px;padding:7px 12px;font:inherit;font-weight:800;cursor:pointer}
 #sbmail .sbmadd{background:#f0b232;color:#1a1300}#sbmail .sbmlater{background:transparent;color:#ffe2a3;text-decoration:underline}
@@ -178,6 +180,18 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;userReady
 addEventListener('appinstalled',()=>{instEv=null;document.getElementById('sbinst')?.remove()});
 if(wantInst&&!standalone())userReady.then(()=>setTimeout(()=>{instPill();if(!instEv)instHelp()},1500));
 window.blapsInstall=doInstall;
+/* ---------- update check ---------- */
+const BUILD='20261212124547';let updLater=0;
+async function checkUpdate(){if(document.getElementById('sbupd')||Date.now()<updLater)return;
+  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+    if(j&&j.build&&String(j.build)>BUILD)showUpdate()}catch(e){}}
+function showUpdate(){if(document.getElementById('sbupd'))return;const app=standalone(),b=document.createElement('div');b.id='sbupd';b.setAttribute('role','alert');
+  b.innerHTML=`<span>⬆ <b>Update needed.</b> A new version of Blaps is ready${app?' for your desktop app':''}.</span><button type="button" class="go">Update now</button><button type="button" class="later">Later</button>`;
+  document.body.appendChild(b);
+  b.querySelector('.go').onclick=async()=>{b.querySelector('.go').textContent='Updating…';try{const rs=await navigator.serviceWorker?.getRegistrations?.();await Promise.all((rs||[]).map(x=>x.update().catch(()=>{})))}catch(e){}location.reload()};
+  b.querySelector('.later').onclick=()=>{updLater=Date.now()+10*60e3;b.remove()}}
+setInterval(checkUpdate,2*60e3);addEventListener('focus',checkUpdate);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,5000);
+window.blapsCheckUpdate=checkUpdate;
 window.blapsSignOut=async()=>{try{await sb.auth.signOut()}catch(e){}location.reload()};
 
 /* ---------- database (same shape the app uses) ---------- */
