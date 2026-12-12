@@ -15,6 +15,10 @@ body{margin:0;background:var(--main);color:var(--ink);font:15px/1.45 Rubik,syste
 button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.vchk{display:inline-flex;vertical-align:-0.15em;margin-left:3px;font-size:.95em;line-height:1}.vchk svg{display:block}
+.banhint{display:flex;align-items:center;gap:4px;margin:6px 8px 2px;border:1px dashed color-mix(in srgb,var(--plum) 60%,transparent);border-radius:10px}
+.banhint button{background:none;border:0;color:var(--plum);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:8px 10px;flex:1;text-align:left}.banhint .x{flex:0;color:var(--mute);padding:8px}
+@keyframes pulseb{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--plum) 70%,transparent)}50%{box-shadow:0 0 0 8px transparent}}.pulse{animation:pulseb 1s 3}
 </style></head><body>
 <style>
 :is(#sbauth,#sbmaild){position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(circle at 20% 10%,#5b3df5 0,transparent 45%),radial-gradient(circle at 85% 90%,#ef5da8 0,transparent 40%),#111216;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
@@ -1020,7 +1024,9 @@ function nmP(p,over){const s=p&&p.nstyle&&typeof p.nstyle==='object'?p.nstyle:{}
   if(f!=='default')loadFont(NFONTS[f][1],true);
   const base=e==='none'?(over||col(p.color)):col(s.c1||p.color);
   return `<span class="dn f-${f} e-${e}" style="--n1:${base};--n2:${col(s.c2||'#ef5da8')}">${esc(p.name||'Someone')}</span>`}
-const nm=(id,over)=>nmP(nameP(id),roleColor(id)||over);
+const VCHK='<span class="vchk" title="Verified by Blaps" aria-label="Verified"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path fill="#1d9bf0" d="M22.3 12c0-1.4-.8-2.6-2-3.2.4-1.3.1-2.8-.9-3.8s-2.5-1.3-3.8-.9C15 2.9 13.6 2 12 2s-3 .9-3.6 2.1c-1.3-.4-2.8-.1-3.8.9s-1.3 2.5-.9 3.8C2.6 9.4 1.7 10.6 1.7 12s.9 2.6 2 3.2c-.4 1.3-.1 2.8.9 3.8s2.5 1.3 3.8.9c.6 1.2 2 2.1 3.6 2.1s3-.9 3.6-2.1c1.3.4 2.8.1 3.8-.9s1.3-2.5.9-3.8c1.2-.6 2-1.8 2-3.2z"/><path fill="#fff" d="M10.5 16.2 6.9 12.6l1.4-1.4 2.2 2.2 5.2-5.2 1.4 1.4z"/></svg></span>';
+const vchk=id=>{try{return isVerified(id)?VCHK:''}catch(e){return ''}};
+const nm=(id,over)=>nmP(nameP(id),roleColor(id)||over)+vchk(id);
 const NPLATES={aurora:'Aurora',sunset:'Sunset',ocean:'Ocean',forest:'Forest',candy:'Candy',midnight:'Midnight',gold:'Gold',fire:'Fire',stars:'Starry',pixel:'Pixel grass'};
 const npOf=p=>NPLATES[p&&p.nameplate]?` np np-${p.nameplate}`:'';
 const PEFFECTS={snow:['Snow','❄'],hearts:['Hearts','💖'],stars:['Stars','⭐'],confetti:['Confetti','🎊'],sakura:['Sakura','🌸'],leaves:['Leaves','🍂'],bubbles:['Bubbles','🫧'],embers:['Embers','🔥'],sparkle:['Sparkle','✨'],coins:['Coins','🪙']};
@@ -1232,7 +1238,7 @@ function renderSide(){
     h+='</div>';
   }else if(S.view==='server'&&curServer()){
     const s=curServer();const cs=chans(s.id);
-    const bl=boostLvl(s),bdg=bl?`<span class="bstb" title="Boost level ${bl}">💎${bl}</span>`:'';h=okImg(s.banner)?`<button class="sban ${bl?'boosted':''}" data-a="svmenu" style="${bannerBg(s.banner)}">${bdg}<span style="flex:1">${esc(s.name)}</span>▾</button>`:`<button class="shead hb ${bl?'boosted':''}" data-a="svmenu">${bdg}<span>${esc(s.name)}</span>▾</button>`;
+    const bl=boostLvl(s),bdg=bl?`<span class="bstb" title="Boost level ${bl}">💎${bl}</span>`:'';h=okImg(s.banner)?`<button class="sban ${bl?'boosted':''}" data-a="svmenu" style="${bannerBg(s.banner)}">${bdg}<span style="flex:1">${esc(s.name)}</span>▾</button>`:`<button class="shead hb ${bl?'boosted':''}" data-a="svmenu">${bdg}<span>${esc(s.name)}</span>▾</button>`+(isAdminOf(s.id)&&!ls.get('blaps-nobanhint-'+s.id,0)?`<div class="banhint"><button type="button" data-a="svbanner" data-v="${esc(s.id)}">🖼 Add a server banner</button><button type="button" class="x" data-a="banhintx" data-v="${esc(s.id)}" aria-label="Hide">✕</button></div>`:'');
     const groups={};cs.forEach(c=>{const g=(c.cat||'').trim()||(c.type==='voice'?'Voice channels':'Text channels');(groups[g]=groups[g]||[]).push(c)});
     const gnames=Object.keys(groups).sort((a,b)=>(a==='Voice channels')-(b==='Voice channels'));
     const up=(S.events||[]).filter(e=>+e.start+3*3600000>Date.now());const soon=up.find(e=>+e.start-Date.now()<3600000);
@@ -1507,7 +1513,7 @@ function pcard(id,mode=false){
   const fr=isFriend(id),out=friendsOf(S.me).includes(id),inc=friendsOf(id).includes(S.me);
   const bubble=me&&S.canWrite?`<button class="bubble ${p.status?'':'empty'}" data-a="custst" title="Set a custom status">${p.status?esc(p.status):'⊕ What are you up to?'}</button>`:p.status?`<span class="bubble">${esc(p.status)}</span>`:'';
   return `<div class="pcard ${ptheme(p)?'themed':''}${pfOf(p)}" style="${ptStyle(p)}">${peff(p)}<div class="bn" style="${bannerBg(p.banner,p.bannerColor||p.color)}"></div><div class="hd"><button class="avbtn" data-a="fullprof" data-v="${esc(id)}" title="View full profile" aria-label="View full profile">${av(id,'l',true)}</button>${bubble}</div><div class="bd">
-    <h3><button class="linkn" data-a="fullprof" data-v="${esc(id)}" title="View full profile">${nmP(p,'var(--ink)')}</button></h3><div class="uname"><span>@${esc(uname(id))}</span>${tagChip(id)}${badgeRow(id)}</div>${p.pronouns?`<div class="pro">${esc(p.pronouns)}</div>`:''}
+    <h3><button class="linkn" data-a="fullprof" data-v="${esc(id)}" title="View full profile">${nmP(p,'var(--ink)')}</button>${vchk(id)}</h3><div class="uname"><span>@${esc(uname(id))}</span>${tagChip(id)}${badgeRow(id)}</div>${p.pronouns?`<div class="pro">${esc(p.pronouns)}</div>`:''}
     ${bdayToday(id)?'<div class="bdayl">🎂 It\'s their birthday today!</div>':''}${p.bio?`<p class="pbio">${esc(p.bio)}</p>`:''}
     ${actCard(id)}${songCard(id)}
     ${meMode?'':`<div class="box2">${!p.status&&!panel?`<p>${STATUS[st]}</p>`:''}${seenText(id)?`<h5>Last online</h5><p>${seenText(id)}</p>`:''}${svSince(id)}${since?`<h5>Blaps member since</h5><p>${since}</p>`:''}${!me&&mutual.length?`<h5>Mutual servers — ${mutual.length}</h5><p>${mutual.map(s=>esc(s.name)).join(', ')}</p>`:''}</div>`}
@@ -2564,7 +2570,7 @@ function fullProfile(id){const p=prof(id);if(!S.profiles[id])return;const me=id=
   const d=dialog(`<button type="button" class="xbtn fpx" data-close aria-label="Close">✕</button><div class="fp">
     <div class="pcard fpl ${ptheme(p)?'themed':''}${pfOf(p)}" style="${ptStyle(p)}">${peff(p)}<div class="bn" style="${bannerBg(p.banner,p.bannerColor||p.color)}"></div>
       <div class="hd">${av(id,'xl',true)}${p.status?`<span class="bubble">${esc(p.status)}</span>`:''}</div>
-      <div class="bd"><h3>${nmP(p,'var(--ink)')}</h3><div class="uname"><span>@${esc(uname(id))}</span>${badgeRow(id)}${p.test?'<span class="tag" style="background:var(--idle);color:#000">TEST</span>':''}</div>${p.pronouns?`<div class="pro">${esc(p.pronouns)}</div>`:''}
+      <div class="bd"><h3>${nmP(p,'var(--ink)')}${vchk(id)}</h3><div class="uname"><span>@${esc(uname(id))}</span>${badgeRow(id)}${p.test?'<span class="tag" style="background:var(--idle);color:#000">TEST</span>':''}</div>${p.pronouns?`<div class="pro">${esc(p.pronouns)}</div>`:''}
         <div class="fpbtns">${btns}</div>
         ${p.bio?`<p class="pbio">${esc(p.bio)}</p>`:''}
         ${seenText(id)?`<h5>Last online</h5><p>${seenText(id)}</p>`:''}${svSince(id)}${since?`<h5>Blaps member since</h5><p>${since}</p>`:''}
@@ -2835,7 +2841,7 @@ function svMenu(sid,anchor,ev,sub){const s=svById(sid);if(!s)return;const own=s.
     <button data-a="svinv" data-v="${esc(sid)}" style="color:#8e7dff"><span>Invite to Server</span></button><button data-a="svlb" data-v="${esc(sid)}"><span>🏆 Leaderboard</span></button>${featOff('boosts')?'':`<button data-a="boost" data-v="${esc(sid)}"><span>💎 Boost Server</span>${boostLvl(s)?`<span class="chev">Lvl ${boostLvl(s)}</span>`:''}</button>`}<hr>
     ${muted?`<button data-a="svunmute" data-v="${esc(sid)}"><span>Unmute Server<small>${m===-1?'Muted until you turn it back on':'Muted until '+new Date(m).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</small></span></button>`:`<button data-a="svsub" data-v="${esc(sid+'|mute')}"><span>Mute Server</span><span class="chev">›</span></button>`}
     <button data-a="svsub" data-v="${esc(sid+'|notif')}"><span>Notification Settings<small>${{all:'All messages',mentions:'Only @mentions',none:'Nothing'}[notifMode(sid)]}</small></span><span class="chev">›</span></button><hr>
-    ${adm?`<button data-a="svsub" data-v="${esc(sid+'|settings')}"><span>Server Settings</span><span class="chev">›</span></button>`:''}
+    ${adm?`<button data-a="svsub" data-v="${esc(sid+'|settings')}"><span>Server Settings</span><span class="chev">›</span></button><button data-a="svbanner" data-v="${esc(sid)}"><span>🖼 ${okImg(s.banner)?'Change':'Add'} Server Banner</span></button>`:''}
     <button data-a="svpriv" data-v="${esc(sid)}"><span>Privacy Settings</span></button><button data-a="svnick" data-v="${esc(sid)}"><span>Edit Per-server Profile</span></button>${s.tag?.t?`<button data-a="weartag" data-v="${esc(sid)}"><span>${myP().stag===sid?'Take off server tag':'Wear server tag'}</span></button>`:''}<hr>
     ${adm?`<button data-a="svnewch" data-v="${esc(sid)}"><span>Create Channel</span></button><button data-a="svnewcat" data-v="${esc(sid)}"><span>Create Category</span></button>`:''}<button data-a="svevent" data-v="${esc(sid)}"><span>Create Event</span></button><hr>
     <button data-a="svsub" data-v="${esc(sid+'|move')}"><span>Move to…</span><span class="chev">›</span></button>${folderOf(sid)?`<button data-a="svunfold" data-v="${esc(sid)}"><span>Remove from Folder</span></button>`:''}<hr>
@@ -3772,7 +3778,7 @@ const ACT={
   svunmute:v=>{setSvPref(v,{mute:0});closePop();toast('Server unmuted')},
   svnotif:v=>{const [sid,k]=v.split('|');setSvPref(sid,{notif:k});closePop();toast({all:'You\'ll be pinged for every message',mentions:'You\'ll only be pinged for @mentions',none:'No pings from this server'}[k])},
   svss:v=>{const [sid,k]=v.split('|');closePop();if(S.sid!==sid)go('server',sid);openSS(k)},
-  svpriv:v=>privDialog(v),svnick:v=>nickDialog(v),
+  svpriv:v=>privDialog(v),banhintx:v=>{ls.set('blaps-nobanhint-'+v,1);renderSide()},svbanner:v=>{closePop();if(S.sid!==v)go('server',v);openSS('profile');setTimeout(()=>{const b=$('#upsb');if(b){b.scrollIntoView({block:'center'});b.classList.add('pulse');b.focus()}},300)},svnick:v=>nickDialog(v),
   weartag:v=>{const on=myP().stag===v;closePop();saveMe({stag:on?null:v}).then(()=>{toast(on?'Server tag taken off':'🏷 You\'re wearing the server tag!');if(!$('#full').hidden&&S.fullMode==='ss')setTimeout(renderSS,300)})},
   svnewch:v=>{closePop();if(S.sid!==v)go('server',v);channelDialog()},svnewcat:v=>{closePop();if(S.sid!==v)go('server',v);categoryDialog()},svevent:v=>{closePop();if(S.sid!==v)go('server',v);eventDialog()},
   svmove:v=>{const [sid,k]=v.split('|');const all=joined(),i=all.indexOf(sid),j=all.filter(x=>x!==sid);const ni=k==='top'?0:k==='bottom'?j.length:k==='up'?Math.max(0,i-1):Math.min(j.length,i+1);j.splice(ni,0,sid);saveMe({joined:j});closePop()},
