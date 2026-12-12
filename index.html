@@ -2,6 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blaps</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#5b3df5"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Blaps">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: friendly, quick, a hangout. IDEA: a living room of chat bubbles. PICTURE: the chat itself.
@@ -35,6 +36,11 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}a{
 :is(#sbauth,#sbmaild) .sberr{margin-top:12px;background:#f23f4322;border:1px solid #f23f4366;color:#ffb4b6;border-radius:10px;padding:9px 12px;font-size:14px}
 :is(#sbauth,#sbmaild) .sbnote{background:#3ba55c22;border:1px solid #3ba55c66;color:#b6f2c8;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:6px}
 #sbmaild .sbnote{margin:12px 0 0}#sbmaild{background:#000a;backdrop-filter:blur(4px);z-index:99998}
+#sbinst{position:fixed;right:16px;bottom:84px;z-index:99989;display:flex;align-items:center;gap:6px;background:#5b3df5;color:#fff;border-radius:999px;padding:6px 6px 6px 14px;font:700 14px Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 10px 30px #0008}
+#sbinst button{border:0;background:none;color:#fff;font:inherit;cursor:pointer;padding:6px 4px}#sbinst .x{opacity:.8;padding:4px 8px;font-size:16px}
+#sbinsthelp{position:fixed;inset:0;z-index:99998;display:grid;place-items:center;padding:20px;background:#000a;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
+#sbinsthelp .card{width:min(420px,100%);background:#1e1f24;border:1px solid #ffffff14;border-radius:18px;padding:24px}#sbinsthelp h2{margin:0 0 8px}#sbinsthelp li{margin:8px 0;color:#dbdee1}
+#sbinsthelp button{margin-top:14px;width:100%;background:#5b3df5;color:#fff;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:800;cursor:pointer}
 #sbmail{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:99990;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100vw - 24px);background:#2b2410;border:1px solid #f0b23299;color:#ffe2a3;border-radius:12px;padding:10px 12px;font:14px Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 12px 40px #0009}
 #sbmail span{flex:1 1 220px}#sbmail button{border:0;border-radius:8px;padding:7px 12px;font:inherit;font-weight:800;cursor:pointer}
 #sbmail .sbmadd{background:#f0b232;color:#1a1300}#sbmail .sbmlater{background:transparent;color:#ffe2a3;text-decoration:underline}
@@ -153,6 +159,21 @@ function codeStep(f,em){
       mailDone(f,em)}catch(x){show(nice(x))}finally{if(document.body.contains(btn)){btn.disabled=false;btn.textContent='Verify'}}};
   setTimeout(()=>f.querySelector('#sbcode')?.focus(),50)}
 window.blapsAddEmail=mailDialog;
+/* ---------- install as an app ---------- */
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let instEv=null;const wantInst=/[?&]install=1/.test(location.search);
+function instPill(){if(standalone()||document.getElementById('sbinst')||(!wantInst&&localStorage.getItem('blaps-inst-no')))return;
+  const p=document.createElement('div');p.id='sbinst';p.innerHTML='<button type="button" class="go">💻 Install Blaps</button><button type="button" class="x" aria-label="Hide">✕</button>';
+  document.body.appendChild(p);p.querySelector('.go').onclick=doInstall;p.querySelector('.x').onclick=()=>{localStorage.setItem('blaps-inst-no','1');p.remove()}}
+async function doInstall(){if(instEv){instEv.prompt();const c=await instEv.userChoice.catch(()=>({}));instEv=null;if(c.outcome==='accepted')document.getElementById('sbinst')?.remove();return}instHelp()}
+function instHelp(){if(document.getElementById('sbinsthelp'))return;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),d=document.createElement('div');d.id='sbinsthelp';
+  d.innerHTML=`<div class="card" role="dialog" aria-label="Install Blaps"><h2>💻 Install Blaps</h2>${ios?'<ol><li>Open Blaps in <b>Safari</b>.</li><li>Tap the <b>Share</b> button.</li><li>Tap <b>Add to Home Screen</b>.</li></ol>':'<ol><li>Use <b>Chrome</b> or <b>Edge</b>.</li><li>Click the install icon <b>⊕</b> at the right end of the address bar.<br><small>Or open the ⋮ menu → <b>Cast, save and share</b> → <b>Install page as app</b> (Chrome), or <b>Apps</b> → <b>Install Blaps</b> (Edge).</small></li><li>Click <b>Install</b>.</li></ol>'}<button type="button">Got it</button></div>`;
+  document.body.appendChild(d);d.querySelector('button').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()}}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;userReady.then(instPill)});
+addEventListener('appinstalled',()=>{instEv=null;document.getElementById('sbinst')?.remove()});
+if(wantInst&&!standalone())userReady.then(()=>setTimeout(()=>{instPill();if(!instEv)instHelp()},1500));
+window.blapsInstall=doInstall;
 window.blapsSignOut=async()=>{try{await sb.auth.signOut()}catch(e){}location.reload()};
 
 /* ---------- database (same shape the app uses) ---------- */
