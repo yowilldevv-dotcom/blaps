@@ -67,7 +67,8 @@ body.craft .dlg,body.craft #dlg .card,body.craft .pcard,body.craft .menu{border:
 body.craft .tag{border-radius:3px;transform:rotate(-2deg);display:inline-block}
 body.craft .av{box-shadow:0 0 0 2px #fffaf0,0 0 0 4px #6b5338}
 .dailycard{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-radius:16px;padding:16px 18px;box-shadow:inset 0 0 0 1px #0002}.dailycard>div{flex:1 1 220px;display:flex;flex-direction:column;gap:2px}.dailycard b{font-size:20px}.dailycard small{opacity:.85}
-</style></head><body>
+</style><script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications"]}</script>
+</head><body>
 <style>
 :is(#sbauth,#sbmaild){position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(circle at 20% 10%,#5b3df5 0,transparent 45%),radial-gradient(circle at 85% 90%,#ef5da8 0,transparent 40%),#111216;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
 :is(#sbauth,#sbmaild) [hidden]{display:none!important}
@@ -231,7 +232,7 @@ addEventListener('appinstalled',()=>{instEv=null;document.getElementById('sbinst
 if(wantInst&&!standalone())userReady.then(()=>setTimeout(()=>{instPill();if(!instEv)instHelp()},1500));
 window.blapsInstall=doInstall;
 /* ---------- update check ---------- */
-const BUILD='20261213124546';let updLater=0;
+const BUILD='20261213131926';let updLater=0;
 async function checkUpdate(){if(document.getElementById('sbupd')||Date.now()<updLater)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(j&&j.build&&String(j.build)>BUILD)showUpdate()}catch(e){}}
@@ -2250,7 +2251,11 @@ function renderUS(){
     ${tog('sbOff','Mute the soundboard','Don\'t play soundboard sounds other people send in voice.',!!S.prefs.sbOff)}
     ${tog('typSnd','Typing sounds','Soft clicks when a friend is typing in your DM.',S.prefs.typSnd!==false)}
     ${tog('tts','Read /tts messages aloud','When someone sends a /tts message, your browser reads it out.',S.prefs.tts!==false)}
-    <div class="setrow"><span><b>Desktop notifications</b><small>${window.Notification&&Notification.permission==='granted'&&S.prefs.desktop?(window.blapsPushOn?'On. You\'ll get notified about DMs and @mentions even when Blaps is closed.':'On. You\'ll get system notifications when Blaps is in the background.'):'Get system notifications when Blaps is in the background. Your browser may not allow this inside Claude.'}</small></span><button class="btn gray sm" data-a="desknotif">${window.Notification&&Notification.permission==='granted'&&S.prefs.desktop?'Turn off':'Turn on'}</button></div>
+    ${(()=>{const inApp=!!desk?.notification,on=inApp?(deskNotif==='granted'&&S.prefs.desktop!==false):(window.Notification&&Notification.permission==='granted'&&S.prefs.desktop);
+      const msg=inApp?(on?'On. DMs and @mentions pop up on your PC, like any app, when Blaps isn\'t in front.':'Get notifications on your PC when Blaps isn\'t in front.')
+        :on?(window.blapsPushOn?'On. You\'ll get notified about DMs and @mentions even when Blaps is closed.':'On. You\'ll get system notifications when Blaps is in the background.')
+        :deskState==='available'||deskState==='installed'?'Inside Claude, pop-ups on your PC need the Blaps app. Install it (or open it), then turn this on there.':'Get system notifications when Blaps is in the background.';
+      return `<div class="setrow"><span><b>${inApp?'💻 PC notifications':'Desktop notifications'}</b><small>${msg}</small></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${!inApp&&deskState==='available'?'<button class="btn sm" data-a="deskinstall">⤓ Install Blaps app</button>':''}${!inApp&&deskState==='installed'&&desk?.install?.open?'<button class="btn sm" data-a="deskopen">Open Blaps app</button>':''}<button class="btn gray sm" data-a="desknotif">${on?'Turn off':'Turn on'}</button></span></div>`})()}
     <div class="setrow"><span><b>Test it</b><small>Play the ping and show a sample pop-up.</small></span><button class="btn gray sm" data-a="testnotif">Send a test</button></div>
     ${tog('titleCount','Unread badge in the tab title','Shows how many DMs are waiting, like (2) Blaps.',S.prefs.titleCount!==false)}
     ${tog('highlight','Highlight messages that mention me','Messages with @yourname, @everyone or @here get a yellow highlight.',S.prefs.highlight!==false)}`;
@@ -2689,7 +2694,8 @@ function notify({key,from,title,text,go:goTo,kind,who,force}){
   el.innerHTML=`${av(from,'s')}<span><small>${esc(title)}</small><b>${esc(prof(from).name)}</b>${esc(plain.slice(0,140))}</span><i aria-hidden="true">✕</i>`;
   el.onclick=e=>{el.remove();if(!e.target.closest('i'))goTo&&goTo()};box.prepend(el);while(box.children.length>4)box.lastChild.remove();
   setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),400)},7000);
-  if(document.hidden&&S.prefs.desktop&&window.Notification&&Notification.permission==='granted'){try{const n=new Notification(prof(from).name+' · '+title,{body:String(text||'').slice(0,140),tag:key});n.onclick=()=>{focus();goTo&&goTo();n.close()}}catch(e){}}
+  if(desk?.notification&&deskNotif==='granted'&&S.prefs.desktop!==false&&(document.hidden||!document.hasFocus())){desk.notification.show({body:(prof(from).name+' · '+title+': '+String(text||'').replace(/\s+/g,' ')).slice(0,300)}).catch(()=>{});if(desk.app?.dock)desk.app.dock.setBadge(String(inboxCount()||'')).catch(()=>{})}
+  else if(document.hidden&&S.prefs.desktop&&window.Notification&&Notification.permission==='granted'){try{const n=new Notification(prof(from).name+' · '+title,{body:String(text||'').slice(0,140),tag:key});n.onclick=()=>{focus();goTo&&goTo();n.close()}}catch(e){}}
   flashTitle();
 }
 let flashT=null;function flashTitle(){if(!document.hidden||flashT)return;let on=false;flashT=setInterval(()=>{if(!document.hidden){clearInterval(flashT);flashT=null;updateTitle();return}on=!on;document.title=on?'🔔 New message!':(inboxCount()?`(${inboxCount()}) `:'')+'Blaps'},1200)}
@@ -2704,7 +2710,9 @@ function checkMenNotifs(sid){const s=S.servers.find(x=>x.id===sid);if(!s||!joine
 function checkOpenChat(changes){if(!document.hidden)return;const isDM=S.view==='home';
   for(const ch of changes){if(ch.type!=='added')continue;const m=ch.doc.data();if(!m||m.a===S.me||(+m.ts||0)<=S.notifStart)continue;
     if(isDM||mentionsMe(m.t)){const key=chatKey();notify({key:(isDM?'dm|':'men|')+S.me+'|'+key+'|'+m.ts,from:m.a,title:isDM?'Direct message':'Mentioned you in #'+(curChannel()?.name||''),text:nsfwT(m,'📷 Image'),kind:isDM?'dm':'men',go:()=>{}})}}}
-async function askDesktop(){if(!window.Notification)return toast("This browser doesn't support desktop notifications.");
+async function askDesktop(){
+  if(desk?.notification&&desk.permissions){try{const st=await desk.permissions.request(['notifications']);deskNotif=st.notifications;if(deskNotif==='granted'){S.prefs.desktop=true;savePrefs();desk.notification.show({body:'🔔 Blaps notifications are on! You\'ll see DMs and @mentions here.'}).catch(()=>{});toast('🔔 Windows notifications are on.')}else if(deskNotif==='denied'){toast('Notifications are blocked for the Blaps app.');desk.permissions.manage().catch(()=>{})}else toast('Notifications aren\'t available in this app right now.')}catch(e){toast('Couldn\'t turn on notifications: '+(e.message||e))}if(!$('#full').hidden)renderUS();return}
+  if(!window.Notification)return toast("This browser doesn't support desktop notifications.");
   try{const r=await Notification.requestPermission();S.prefs.desktop=r==='granted';savePrefs();
     if(r==='granted'&&window.blapsPushOn){try{await window.blapsPushOn();toast('🔔 Notifications are on, even when Blaps is closed.')}catch(e){toast('Desktop notifications are on while Blaps is open. '+(e.message||''))}}
     else toast(r==='granted'?'Desktop notifications are on.':'Your browser blocked notifications for this page.');if(!$('#full').hidden)renderUS()}catch(e){toast('Your browser blocked notifications for this page.')}}
@@ -3978,7 +3986,8 @@ const ACT={
     if(!r||!/^(servers\/[\w-]+\/channels\/[\w-]+|dms\/[\w~-]+)\/msgs$/.test(String(r.path))||!/^[\w-]+$/.test(String(r.mid)))return toast("That message can't be found.");
     confirmDialog('Delete the reported message?','It is removed for everyone, and the report is marked done.','Delete',async()=>{await S.db.collection(r.path).doc(r.mid).delete();await resolveReport(b,i)})},
   whatsnew:()=>{closePop();whatsNew()},
-  desknotif:()=>{if(S.prefs.desktop){S.prefs.desktop=false;savePrefs();if(window.blapsPushOff)window.blapsPushOff();renderUS()}else askDesktop()},
+  deskinstall:()=>{desk?.install?.request().then(r=>{if(r==='installed')toast('💻 Installing Blaps. Open it from your apps, then turn on notifications there.')}).catch(()=>{})},deskopen:()=>{desk?.install?.open?.().catch(()=>{})},
+  desknotif:()=>{if(desk?.notification&&!(deskNotif==='granted'&&S.prefs.desktop!==false)){askDesktop();return}if(S.prefs.desktop||desk?.notification){S.prefs.desktop=false;savePrefs();if(window.blapsPushOff)window.blapsPushOff();renderUS()}else askDesktop()},
   testnotif:()=>{S.notified.delete('test');const q=S.prefs.notify;S.prefs.notify=true;notify({key:'test',from:S.me,title:'Test notification',text:'This is what a ping looks like!',kind:'men'});S.prefs.notify=q;S.notified.delete('test')},
   setdnd:v=>{const ms=+v;saveMe({presence:'dnd',dndUntil:ms?Date.now()+ms:null});closePop();toast('⛔ Do Not Disturb is on'+(ms?' until '+new Date(Date.now()+ms).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}):'')+'. Pings and pop-ups are muted.')},
   dndoff:()=>{saveMe({presence:'online',dndUntil:null});closePop();toast('Do Not Disturb is off')},
@@ -4132,8 +4141,12 @@ function setupIdle(){
   setInterval(()=>{if(!S.idle&&Date.now()-last>10*60000){S.idle=true;S.room?.presence({st:'idle'}).catch(()=>{});renderSide()}},30000);
 }
 let desk=null,deskState=null;
+let deskNotif='unavailable';
+async function deskNotifState(){if(!desk?.notification||!desk.permissions)return deskNotif='unavailable';try{deskNotif=await desk.permissions.state('notifications')}catch(e){deskNotif='unavailable'}return deskNotif}
 async function setupDesktop(d){
-  if(d!==undefined){desk=d;if(desk?.install){try{deskState=await desk.install.state()}catch(e){}}}
+  if(d!==undefined){desk=d;if(desk?.install){try{deskState=await desk.install.state()}catch(e){}}
+    if(desk?.app?.dock){try{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,256,256);g.addColorStop(0,'#5b3df5');g.addColorStop(1,'#ef5da8');x.fillStyle=g;x.beginPath();x.roundRect?x.roundRect(0,0,256,256,60):x.rect(0,0,256,256);x.fill();x.translate(28,28);x.scale(5,5);x.fillStyle='#fff';x.fill(new Path2D('M20 4c9 0 16 6 16 14s-7 14-16 14c-2 0-4 0-5-1l-7 4 2-7c-4-3-6-6-6-10C4 10 11 4 20 4z'));x.fillStyle='#5b3df5';[[15,18],[25,18]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,2.6,0,7);x.fill()});desk.app.dock.setIcon(c.toDataURL('image/png')).catch(()=>{})}catch(e){}}
+    await deskNotifState();if(deskNotif==='granted'&&S.prefs.desktop===undefined){S.prefs.desktop=true;savePrefs()}}
   const b=$('#installBtn');if(!b||!desk?.install)return;
   if(deskState==='available'){b.hidden=false;b.onclick=()=>desk.install.request().catch(()=>{})}
   else if(deskState==='installed'&&desk.install.open){b.hidden=false;b.title='Open the Blaps desktop app';b.onclick=()=>desk.install.open().catch(()=>{})}
