@@ -26,6 +26,18 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}a{
 .svperk{opacity:.55}.svperk.on{opacity:1}.svpe{font-size:22px;width:32px;text-align:center}.svok{color:var(--ok);font-weight:800;font-size:12px}
 .svglow span{text-shadow:0 0 10px #f0b232,0 0 2px #f0b232}.dcard.gold{box-shadow:0 0 0 2px #f0b232,0 8px 30px #f0b23240}
 .linkb{background:none;border:0;color:var(--plum);font:inherit;font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
+.home{background:var(--logo,var(--plum))}
+.fontgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.fontpick{display:flex;flex-direction:column;gap:4px}.fontpick span{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.fontprev{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--field)}
+.msg .text,.edbox{font-family:var(--f-msg,inherit)}.dn:not([class*=" f-"]),.meta>b,.fpname,.pcard h3{font-family:var(--f-name,inherit)}h1,h2,h3,.shead span,.top h1{font-family:var(--f-head,inherit)}
+.icopt{width:48px;height:48px;border-radius:14px;border:3px solid transparent;display:grid;place-items:center;cursor:pointer}.icopt.on{border-color:var(--ink)}
+.gamechips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.gamechips .chip{cursor:pointer;border:1px solid var(--line);background:var(--field);color:var(--ink);font:inherit;font-size:13px;padding:5px 10px;border-radius:999px}.gamechips .chip.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+.welbot .wbav{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#5b3df5,#ef5da8);display:grid;place-items:center;font-size:22px;align-self:start}.welwave{margin-top:6px}
+#msgctx{position:fixed;z-index:9600;min-width:190px;background:var(--card,var(--side));border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 12px 40px #0008;display:flex;flex-direction:column}
+#msgctx button{display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--ink);font:inherit;font-size:14px;text-align:left;padding:8px 10px;border-radius:6px;cursor:pointer}#msgctx button:hover,#msgctx button:focus{background:var(--plum);color:#fff;outline:none}#msgctx .danger{color:var(--dnd)}#msgctx .danger:hover{color:#fff;background:var(--dnd)}
+#lcount{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(circle,#5b3df5cc,#111216ee);color:#fff;text-align:center;pointer-events:none;font-family:var(--f-head,inherit)}
+#lcount small{font-size:20px;font-weight:700;opacity:.85}#lcount b{font-size:min(40vw,240px);line-height:1;font-weight:900;text-shadow:0 10px 40px #0008}#lcount b.pop{animation:lpop .5s}#lcount big{font-size:min(10vw,64px);font-weight:900}
+#lcount.out{opacity:0;transition:opacity .6s}@keyframes lpop{from{transform:scale(1.6);opacity:.3}to{transform:scale(1);opacity:1}}
 </style></head><body>
 <style>
 :is(#sbauth,#sbmaild){position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(circle at 20% 10%,#5b3df5 0,transparent 45%),radial-gradient(circle at 85% 90%,#ef5da8 0,transparent 40%),#111216;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
@@ -190,7 +202,7 @@ addEventListener('appinstalled',()=>{instEv=null;document.getElementById('sbinst
 if(wantInst&&!standalone())userReady.then(()=>setTimeout(()=>{instPill();if(!instEv)instHelp()},1500));
 window.blapsInstall=doInstall;
 /* ---------- update check ---------- */
-const BUILD='20261212134021';let updLater=0;
+const BUILD='20261212213342';let updLater=0;
 async function checkUpdate(){if(document.getElementById('sbupd')||Date.now()<updLater)return;
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(j&&j.build&&String(j.build)>BUILD)showUpdate()}catch(e){}}
@@ -1393,7 +1405,8 @@ function renderMsgs(forceBottom,smooth){
     if(m.sys==='svlvl'){const L=Math.min(6,Math.max(1,parseInt(m.st)||1));out+=`<div class="msg sysm svlm" data-id="${esc(m.id)}" id="m-${esc(m.id)}"><span class="sysi">${L>=6?'🌟':'🏰'}</span><div>The server reached <b>Level ${L}</b>! ${esc(SVL_PERKS[L]?.[1]||'')} unlocked. Thanks to <b data-a="prof" data-v="${esc(m.a)}">${nm(m.a,'inherit')}</b> for the last push. <button type="button" class="linkb" data-a="svlevel" data-v="${esc(S.sid||'')}">See perks</button> <time>${fmtT(ts)}</time></div></div>`;prev=null;continue}
     if(m.sys==='lvl'){out+=`<div class="msg sysm" data-id="${esc(m.id)}" id="m-${esc(m.id)}"><span class="sysi">⭐</span><div><b data-a="prof" data-v="${esc(m.a)}">${nm(m.a,'inherit')}</b> reached <b>Level ${esc(String(m.st||'').slice(0,4))}</b>! <time>${fmtT(ts)}</time></div></div>`;prev=null;continue}
     if(m.sys==='g'){out+=`<div class="msg sysm" data-id="${esc(m.id)}" id="m-${esc(m.id)}"><span class="sysi">👥</span><div><b data-a="prof" data-v="${esc(m.a)}">${nm(m.a,'inherit')}</b> ${esc(String(m.st||'').slice(0,200))} <time>${fmtT(ts)}</time></div></div>`;prev=null;continue}
-    if(m.sys==='join'){out+=`<div class="msg sysm" data-id="${esc(m.id)}" id="m-${esc(m.id)}"><span class="sysi">👋</span><div><b data-a="prof" data-v="${esc(m.a)}">${nm(m.a,'inherit')}</b> just joined the server! <time>${fmtT(ts)}</time>${okImg(curServer()?.welcome?.img)?`<img class="welimg" src="${okImg(curServer().welcome.img)}" alt="Welcome picture">`:''}</div></div>`;prev=null;continue}
+    if(m.sys==='join'){const who=`<b data-a="prof" data-v="${esc(m.a)}">${nm(m.a,'inherit')}</b>`,sv=esc(curServer()?.name||'the server'),k=[...String(m.id)].reduce((a,c)=>a+c.charCodeAt(0),0)%WELCOME_LINES.length;
+      out+=`<div class="msg welbot" data-id="${esc(m.id)}" id="m-${esc(m.id)}"><span class="av wbav" aria-hidden="true">🤖</span><div class="mc"><div class="meta"><b>Blaps Bot</b><span class="tag" style="background:var(--plum)">BOT</span><time>${fmtT(ts)}</time></div><div class="text">${WELCOME_LINES[k].replace('{u}',who).replace('{s}',sv)}</div>${okImg(curServer()?.welcome?.img)?`<img class="welimg" src="${okImg(curServer().welcome.img)}" alt="Welcome picture">`:''}${m.a!==S.me?`<div class="welwave"><button type="button" class="btn gray sm" data-a="wave" data-v="${esc(m.a)}">👋 Wave hi</button></div>`:''}</div></div>`;prev=null;continue}
     if(isBlocked(m.a)&&!S.showBlk.has(m.id)){out+=`<div class="msg blk" data-id="${esc(m.id)}" id="m-${esc(m.id)}"><span></span><div class="blkm">🚫 Message from someone you blocked · <button class="linkb" data-a="showblk" data-v="${esc(m.id)}">Show</button></div></div>`;prev=null;continue}
     if(!q&&(!prev||new Date(prev.ts).toDateString()!==new Date(ts).toDateString())){out+=`<div class="day">${dayLabel(ts)}</div>`;prev=null}
     const cont=!q&&prev&&prev.a===m.a&&ts-prev.ts<7*60000&&!m.reply&&!m.poll&&!m.fwd;const p=prof(m.a);const mine=m.a===S.me;
@@ -1586,9 +1599,26 @@ function mePopMenu(){const p=myP(),cur=p.presence||'online',lab={online:['🟢',
     <hr>${S.isOwner&&Object.values(S.profiles).some(x=>x.test)?'<button data-a="switchacc">👥 <span>Switch Accounts</span><span class="chev">›</span></button>':''}
     <button data-a="copyid">🆔 <span>Copy User ID</span></button></div>`}
 function mePop(anchor){openPop(pcard(S.me,'me'),anchor)}
-function activityDialog(){const a=myP().activity||{};
+/* ---------- profile visitors ---------- */
+const visitsOK=()=>!!window.blapsSB&&!featOff('visitors');const visitSeen=new Set();
+function recordVisit(id){const me=S.realMe||S.me;if(!visitsOK()||S.prefs.ghost||S.realMe||id===me||visitSeen.has(id))return;visitSeen.add(id);
+  S.db.collection('pvisits').doc(me+'~'+id).set({t:id,v:me,ts:Date.now()}).catch(()=>{})}
+async function visitorsDialog(){const me=S.realMe||S.me;dialog(`<h2>👀 Profile visitors</h2><p class="amute">People who looked at your full profile in the last 7 days.</p><div id="vlist"><p class="amute">Loading…</p></div>
+    <label class="setrow" style="margin-top:12px"><span><b>Visit profiles secretly</b><small>When on, you won't show up in other people's visitors. You also won't see your own visitors.</small></span><input type="checkbox" id="vghost" ${S.prefs.ghost?'checked':''}></label>
+    <div class="row"><button type="button" class="btn" data-close>Done</button></div>`,null);
+  $('#vghost').onchange=e=>{S.prefs.ghost=e.target.checked;savePrefs();visitorsDialog()};
+  if(S.prefs.ghost){$('#vlist').innerHTML='<p class="amute">Turn off secret visits to see who visited you.</p>';return}
+  try{const snap=await S.db.collection('pvisits').where('t','==',me).get();const wk=Date.now()-7*864e5;
+    const list=snap.docs.map(d=>d.data()).filter(v=>v&&v.v&&v.v!==me&&+v.ts>wk&&S.profiles[v.v]&&!isBlocked(v.v)).sort((a,b)=>b.ts-a.ts);
+    const el=$('#vlist');if(!el)return;
+    el.innerHTML=list.length?`<p><b>${list.length}</b> ${list.length===1?'person':'people'} this week</p>`+list.map(v=>`<div class="lrow">${av(v.v,'s',true)}<div class="t"><b data-a="prof" data-v="${esc(v.v)}">${esc(prof(v.v).name)}</b><small>${relTime(v.ts)}</small></div></div>`).join(''):'<p class="amute">No visitors yet this week. Share your profile!</p>'}
+  catch(e){const el=$('#vlist');if(el)el.innerHTML='<p class="amute">Couldn\'t load visitors right now.</p>'}}
+const WELCOME_LINES=['Welcome to {s}, {u}! 🎉 Say hi to everyone!','Everyone give a big hello to {u}! 👋 Glad you made it to {s}.','{u} just landed in {s}. 🚀 Make yourself at home!','A wild {u} appeared! 🌟 Welcome to {s}.','{u} is here! 🥳 Grab a seat, {s} just got better.','Hey {u}, welcome to {s}! 💜 Check out the channels and jump in.'];
+const GAMES=[['Minecraft','⛏️'],['Fortnite','🪂'],['Roblox','🟥'],['Gorilla Tag','🦍'],['Geometry Dash','🔷'],['Valorant','🎯'],['Rocket League','🚗'],['GTA V','🚓'],['Among Us','🧑‍🚀'],['Apex Legends','🔺'],['Call of Duty','🔫'],['Overwatch 2','🛡️'],['Rainbow Six Siege','🏠'],['League of Legends','⚔️'],['Brawl Stars','⭐'],['Clash Royale','👑']];
+function activityDialog(){const a=myP().activity||{};setTimeout(()=>document.querySelectorAll('#dlg [data-game]').forEach(b=>b.onclick=()=>{$('#atype').value='playing';$('#aname').value=b.dataset.game;document.querySelectorAll('#dlg [data-game]').forEach(x=>x.classList.toggle('on',x===b))}),0);
   dialog(`<h2>Set your activity</h2><p>Show friends what you're up to. It shows on your profile with a timer.</p>
     <label class="l" for="atype">What are you doing?</label><select class="in" id="atype" name="type">${Object.entries(ACT_TYPES).map(([k,[l,i]])=>`<option value="${k}" ${(a.type||'playing')===k?'selected':''}>${i} ${l}</option>`).join('')}</select>
+    <label class="l">Quick pick</label><div class="chips gamechips">${GAMES.map(g=>`<button type="button" class="chip" data-game="${esc(g[0])}">${g[1]} ${esc(g[0])}</button>`).join('')}</div>
     <label class="l" for="aname">Name</label><input class="in" id="aname" name="name" maxlength="40" required placeholder="Minecraft" value="${esc(a.name||'')}">
     <label class="l" for="adet">Details (optional)</label><input class="in" id="adet" name="details" maxlength="60" placeholder="Building a castle" value="${esc(a.details||'')}">
     <div class="row"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save activity</button></div>`,f=>{
@@ -2213,8 +2243,13 @@ function renderUS(){
     ${th==='custom'?customEditor():''}
     <div class="tog" style="margin-top:18px"><span><b>Show server themes</b><small>Servers with their own theme change how Blaps looks while you're in them.</small></span><input type="checkbox" class="sw2" id="svthon" ${S.prefs.svThemes!==false?'checked':''}></div>
     <h3 class="sec">Accent colour</h3><div class="themes">${['','#5b3df5','#ff5a4e','#2bb673','#2d9cdb','#ef5da8','#f59e0b','#0f9f8f'].map(c=>`<button class="thb sm ${(S.prefs.accent||'')===c?'on':''}" data-acc="${c}" title="${c||'Default'}" aria-label="Accent ${c||'default'}" style="background:${c||'linear-gradient(135deg,#5b3df5,#ff5a4e)'}"></button>`).join('')}<label class="thb sm pick" title="Pick any colour" style="background:${col(S.prefs.accent||'#5b3df5')}"><input type="color" id="accPick" value="${col(S.prefs.accent||'#5b3df5')}" aria-label="Pick accent colour"></label></div>
-    <h3 class="sec">Font</h3><select class="in" id="fontSel" style="max-width:320px">${Object.keys(FONTS).map(f=>`<option ${(S.prefs.font||'Rubik')===f?'selected':''}>${f}</option>`).join('')}</select>
-    <h3 class="sec">Messages</h3>${[['cozy','Cozy — avatars and names'],['compact','Compact — fit more messages']].map(([k,l])=>`<label class="radio"><input type="radio" name="md" value="${k}" ${(S.prefs.compact?'compact':'cozy')===k?'checked':''}> ${l}</label>`).join('')}
+    <h3 class="sec">Fonts</h3><p class="amute" style="margin:-4px 0 10px">Pick a font for each part of Blaps. Only you see these.</p>
+    <div class="fontgrid">${[['fontSel','App','font',false],['fontMsg','Messages','fontMsg',true],['fontName','Names','fontName',true],['fontHead','Headings','fontHead',true]].map(([id,l,k,same])=>`<label class="fontpick"><span>${l}</span><select class="in" id="${id}" data-fk="${k}">${fontOpts(same?(S.prefs[k]||''):(S.prefs.font||'Rubik'),same)}</select></label>`).join('')}</div>
+    <div class="fontprev"><h3 style="margin:0 0 4px">Headings look like this</h3><b class="dn">Names look like this</b><div class="text" style="margin-top:2px">Messages look like this. The quick brown fox jumps over the lazy dog 🦊</div></div>
+    <div class="row" style="justify-content:flex-start;margin-top:10px"><button type="button" class="btn gray sm" id="myFontUp">⬆ Upload your own font</button>${myFont()?`<span class="amute">★ ${esc(String(myFont().name||'My font').slice(0,40))}</span><button type="button" class="btn gray sm" id="myFontX">Remove</button>`:'<span class="amute">.ttf, .otf, .woff or .woff2, up to 1.5 MB</span>'}</div>
+    <h3 class="sec">App icon</h3><p class="amute" style="margin:-4px 0 10px">Changes the Blaps logo and the browser tab icon for you. The icon on your taskbar stays the same, because that one comes from when Blaps was installed.</p>
+    <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:8px">${Object.entries(ICONS).map(([k,[n,c1,c2]])=>`<button type="button" class="icopt ${(S.prefs.icon||'purple')===k?'on':''}" data-icon="${k}" title="${n}" aria-label="${n} icon" style="background:linear-gradient(135deg,${c1},${c2})">${iconSVG('#fff',c1)}</button>`).join('')}</div>
+    <h3 class="sec">Messages</h3>${[['cozy','Cozy — avatars and names'],['compact','Compact — fit more messages'],['bubbles','Bubbles — like texting, yours on the right']].map(([k,l])=>`<label class="radio"><input type="radio" name="md" value="${k}" ${(lay().bubbles?'bubbles':S.prefs.compact?'compact':'cozy')===k?'checked':''}> ${l}</label>`).join('')}
     <h3 class="sec">Chat</h3>
     <div class="setrow"><span><b>Quick reactions</b><small>The 4 emoji in the hover bar on messages. Separate them with spaces.</small></span><input class="in" id="qr" maxlength="40" value="${esc(quickR().join(' '))}" style="max-width:180px"></div>
     ${tog('ctrlEnter','Send with Ctrl + Enter','Enter makes a new line instead of sending.',!!S.prefs.ctrlEnter)}
@@ -2287,9 +2322,18 @@ function renderUS(){
     $('#svthon').onchange=e=>{S.prefs.svThemes=e.target.checked;savePrefs()};
     f.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{S.prefs.accent=b.dataset.acc;savePrefs();renderUSKeep()});
     $('#accPick').oninput=e=>{S.prefs.accent=e.target.value;savePrefs();e.target.parentElement.style.background=e.target.value};$('#accPick').onchange=()=>renderUSKeep();
-    $('#fontSel').onchange=e=>{S.prefs.font=e.target.value;savePrefs()};
+    f.querySelectorAll('[data-fk]').forEach(sel=>sel.onchange=e=>{const k=sel.dataset.fk;if(e.target.value)S.prefs[k]=e.target.value;else delete S.prefs[k];savePrefs()});
+    f.querySelectorAll('[data-icon]').forEach(b=>b.onclick=()=>{S.prefs.icon=b.dataset.icon;savePrefs();renderUSKeep()});
+    if($('#myFontX'))$('#myFontX').onclick=()=>{localStorage.removeItem('blaps-myfont');myFontOK=false;['font','fontMsg','fontName','fontHead'].forEach(k=>{if(S.prefs[k]==='★ My font')delete S.prefs[k]});savePrefs();renderUSKeep();toast('Removed your font.')};
+    $('#myFontUp').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.ttf,.otf,.woff,.woff2,font/*';i.onchange=()=>{const file=i.files[0];if(!file)return;
+      if(file.size>1.5e6)return toast('That font is too big. Pick one under 1.5 MB.');
+      if(!/\.(ttf|otf|woff2?)$/i.test(file.name))return toast('Pick a .ttf, .otf, .woff or .woff2 file.');
+      const rd=new FileReader();rd.onload=async()=>{let data=String(rd.result);data=data.replace(/^data:[^;]*;/,'data:font/'+file.name.split('.').pop().toLowerCase()+';');
+        try{const ff=new FontFace('blaps-test-'+Date.now(),`url(${data})`);await ff.load()}catch(e){return toast("That file doesn't look like a font Blaps can use.")}
+        try{localStorage.setItem('blaps-myfont',JSON.stringify({name:file.name.replace(/\.[^.]+$/,'').slice(0,40),data}))}catch(e){return toast('Not enough space to save that font. Try a smaller one.')}
+        myFontOK=false;document.fonts.forEach(x=>{if(x.family===MYFONT)document.fonts.delete(x)});S.prefs.font='★ My font';savePrefs();renderUSKeep();toast('★ Your font is on! Change where it\'s used with the pickers.')};rd.readAsDataURL(file)};i.click()};
     $('#ctPaste').onclick=pasteThemeDialog;
-    f.querySelectorAll('[name=md]').forEach(r=>r.onchange=()=>{S.prefs.compact=r.value==='compact';savePrefs()});
+    f.querySelectorAll('[name=md]').forEach(r=>r.onchange=()=>{S.prefs.compact=r.value==='compact';S.prefs.layout={...lay(),bubbles:r.value==='bubbles'};savePrefs()});
     $('#fsr').oninput=e=>{S.prefs.fs=+e.target.value;$('#fsv').textContent=S.prefs.fs+'px';savePrefs()}}
 }
 function bindProfile(){
@@ -2366,10 +2410,25 @@ const GRADS=[['Mint',['#a8e6cf','#dcedc1'],0],['Peach',['#ffd3a5','#ffaaa6'],0],
   ['Midnight',['#0f0c29','#302b63','#24243e'],1],['Neon',['#1a0b3d','#6a1fd1','#c2187a'],1],['Sunset',['#3a1c4a','#9b2d5c','#d46a2b'],1],['Aurora',['#0f2027','#203a43','#1c7a6e'],1],
   ['Crimson',['#1a0005','#5c0a14'],1],['Forest',['#0b2a20','#25543f'],1],['Ocean',['#08203e','#1e5b8f'],1],['Twilight',['#24104f','#4f5fbf'],1],['Lofi',['#2e2448','#9a4f6e'],1],['Ember',['#1c1206','#7a4a12'],1]];
 if(new Date().getMonth()===11)GRADS.unshift(['Snow',['#0b1d3a','#1d3b6e','#3b67a8'],1]);
-const FONTS={Rubik:'Rubik',Nunito:'Nunito',Poppins:'Poppins','Space Grotesk':'Space Grotesk',Outfit:'Outfit','Comic Neue':'Comic Neue','Press Start 2P':'Press Start 2P',System:''};
+const FONTS={Rubik:'Rubik',Inter:'Inter',Nunito:'Nunito',Poppins:'Poppins',Montserrat:'Montserrat',Lato:'Lato',Roboto:'Roboto','Open Sans':'Open Sans',Quicksand:'Quicksand',Fredoka:'Fredoka','Baloo 2':'Baloo 2',Lexend:'Lexend','DM Sans':'DM Sans',Manrope:'Manrope',Raleway:'Raleway',Ubuntu:'Ubuntu','Space Grotesk':'Space Grotesk',Outfit:'Outfit','Comic Neue':'Comic Neue','JetBrains Mono':'JetBrains Mono','Source Code Pro':'Source Code Pro','Bebas Neue':'Bebas Neue',Bungee:'Bungee','Permanent Marker':'Permanent Marker',Pacifico:'Pacifico',VT323:'VT323',Silkscreen:'Silkscreen','Press Start 2P':'Press Start 2P',System:''};
+const ICONS={purple:['Purple','#5b3df5','#7b5cff'],coral:['Coral','#ff5a4e','#ff8a65'],pink:['Pink','#ef5da8','#ff8fc8'],green:['Green','#1f8b4c','#3ecf7c'],blue:['Blue','#1d6ff2','#4aa3ff'],gold:['Gold','#c98a00','#f0b232'],night:['Night','#111216','#3a3d4a'],rainbow:['Rainbow','#ff5a4e','#5b3df5']};
+const iconSVG=(fg,dot)=>`<svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4c9 0 16 6 16 14s-7 14-16 14c-2 0-4 0-5-1l-7 4 2-7c-4-3-6-6-6-10C4 10 11 4 20 4z" fill="${fg}"/><circle cx="15" cy="18" r="2.6" fill="${dot}"/><circle cx="25" cy="18" r="2.6" fill="${dot}"/></svg>`;
+let iconNow='';
+function applyIcon(k){k=ICONS[k]?k:'purple';if(iconNow===k)return;iconNow=k;const [,c1,c2]=ICONS[k];
+  document.documentElement.style.setProperty('--logo',k==='purple'?'':`linear-gradient(135deg,${c1},${c2})`);if(k==='purple')document.documentElement.style.removeProperty('--logo');
+  try{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,64,64);g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;
+    x.beginPath();x.roundRect?x.roundRect(0,0,64,64,16):x.rect(0,0,64,64);x.fill();x.scale(1.6,1.6);x.fillStyle='#fff';x.fill(new Path2D('M20 4c9 0 16 6 16 14s-7 14-16 14c-2 0-4 0-5-1l-7 4 2-7c-4-3-6-6-6-10C4 10 11 4 20 4z'));x.fillStyle=c1;[[15,18],[25,18]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,2.6,0,7);x.fill()});
+    let l=document.querySelector('link[rel="icon"]');if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.href=c.toDataURL()}catch(e){}}
+const PLAINF=new Set(['Press Start 2P','Bebas Neue','Bungee','Permanent Marker','Pacifico','VT323','Silkscreen']);
+const MYFONT='Blaps My Font';let myFontOK=false;
+function myFont(){try{return JSON.parse(localStorage.getItem('blaps-myfont')||'null')}catch(e){return null}}
+async function loadMyFont(){const f=myFont();if(!f||!/^data:(font|application)\/[\w.+-]+;base64,/.test(f.data||''))return false;if(myFontOK)return true;
+  try{const ff=new FontFace(MYFONT,`url(${f.data})`);await ff.load();document.fonts.add(ff);myFontOK=true;return true}catch(e){return false}}
+const fontStack=f=>f==='★ My font'?`'${MYFONT}',Rubik,system-ui,sans-serif`:f==='System'?'system-ui,sans-serif':FONTS[f]!==undefined?`'${FONTS[f]}',Rubik,system-ui,sans-serif`:'';
+const fontOpts=(cur,same)=>(same?`<option value="" ${!cur?'selected':''}>Same as app</option>`:'')+Object.keys(FONTS).map(f=>`<option ${cur===f?'selected':''} style="font-family:${fontStack(f).replace(/"/g,'')}">${f}</option>`).join('')+(myFont()?`<option ${cur==='★ My font'?'selected':''}>★ My font</option>`:'');
 const loadedFonts=new Set(['Rubik','System']);
 function loadFont(f,plain){if(!f||loadedFonts.has(f))return;loadedFonts.add(f);const l=document.createElement('link');l.rel='stylesheet';
-  l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(f).replace(/%20/g,'+')+(plain||f==='Press Start 2P'?'':':wght@400;500;600;700')+'&display=swap';document.head.appendChild(l)}
+  l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(f).replace(/%20/g,'+')+(plain||PLAINF.has(f)?'':':wght@400;500;600;700')+'&display=swap';document.head.appendChild(l)}
 const CUSTOM_DEF={bg:'gradient',c1:'#5b3df5',c2:'#ef5da8',c3:'#ff5a4e',use3:false,angle:135,img:'',dim:35,dark:true,glass:30};
 const custom=()=>({...CUSTOM_DEF,...(S.prefs.custom||{})});
 function customBg(c=custom()){const im=okImg(c.img);
@@ -2444,8 +2503,13 @@ function applyPrefs(){
   r.setProperty('--fs',p.fs+'px');
   const acc=svt&&/^#[0-9a-f]{6}$/i.test(svt.acc||'')?svt.acc:/^#[0-9a-f]{6}$/i.test(p.accent||'')?p.accent:xacc;if(acc)r.setProperty('--plum',acc);else r.removeProperty('--plum');
   applyLayout();
-  const fn=FONTS[p.font]!==undefined?p.font:'Rubik';loadFont(fn);document.body.style.fontFamily=fn==='System'?'system-ui,sans-serif':`'${FONTS[fn]}',Rubik,system-ui,sans-serif`;
+  const okF=f=>f&&(FONTS[f]!==undefined||(f==='★ My font'&&myFont()));
+  const fn=okF(p.font)?p.font:'Rubik';const fonts=[fn,p.fontMsg,p.fontName,p.fontHead].filter(okF);
+  fonts.forEach(f=>{if(f==='★ My font')loadMyFont().then(ok=>{if(!ok)toast("Couldn't load your font file.")});else if(f!=='System')loadFont(f)});
+  document.body.style.fontFamily=fontStack(fn);
+  [['--f-msg',p.fontMsg],['--f-name',p.fontName],['--f-head',p.fontHead]].forEach(([v,f])=>okF(f)?r.setProperty(v,fontStack(f)):r.removeProperty(v));
   document.body.classList.toggle('pixel',fn==='Press Start 2P');
+  applyIcon(p.icon);
   const a=anim(),off=!a.on||!!p.rm;
   r.setProperty('--sp',String(a.speed));r.setProperty('--ease',EASES[a.ease]);
   r.setProperty('--msgA',off||a.msg==='none'?'none':'a-'+a.msg);r.setProperty('--dlgA',off?'none':'a-'+a.dlg);r.setProperty('--pageA',off||a.page==='none'?'none':'a-p'+a.page);
@@ -2622,7 +2686,8 @@ function fullProfile(id){const p=prof(id);if(!S.profiles[id])return;const me=id=
   if(tab==='servers')right=svList(me?joined().map(x=>S.servers.find(s=>s.id===x)).filter(Boolean):mutualS)||'<div class="fpempty">No servers in common.</div>';
   else if(tab==='friends')right=mutualF.map(f=>`<button type="button" class="mrow" data-a="fullprof" data-v="${esc(f)}">${av(f,'s',true)}<span class="t"><b>${nm(f,'inherit')}</b><small>@${esc(uname(f))}</small></span></button>`).join('')||'<div class="fpempty">No friends in common.</div>';
   else right=(actCard(id)||'')+songCard(id)+(p.status?`<div class="fpstat">💬 ${esc(p.status)}</div>`:'')||'<div class="fpempty">Nothing going on right now.</div>';
-  const btns=me?`<button type="button" class="btn gray" data-a="fpedit">✏️ Edit profile</button>`:
+  if(!me&&!p.test&&!p.bot)recordVisit(id);
+  const btns=me?`<button type="button" class="btn gray" data-a="fpedit">✏️ Edit profile</button>${visitsOK()?'<button type="button" class="btn gray" data-a="visitors">👀 Profile visitors</button>':''}`:
     `<button type="button" class="btn" data-a="fpmsg" data-v="${esc(id)}">💬 Message</button>${S.canWrite?(fr?`<button type="button" class="btn gray" data-a="fpfr" data-v="${esc(id)}">✓ Friends</button>`:out?'<button type="button" class="btn gray" disabled>Request sent</button>':`<button type="button" class="btn ok" data-a="fpfr" data-v="${esc(id)}">${inc?'Accept request':'+ Add friend'}</button>`):''}<button type="button" class="btn gray fpmore" data-a="fpmore" data-v="${esc(id)}" aria-label="More">⋯</button>`;
   const d=dialog(`<button type="button" class="xbtn fpx" data-close aria-label="Close">✕</button><div class="fp">
     <div class="pcard fpl ${ptheme(p)?'themed':''}${pfOf(p)}" style="${ptStyle(p)}">${peff(p)}<div class="bn" style="${bannerBg(p.banner,p.bannerColor||p.color)}"></div>
@@ -3511,9 +3576,14 @@ function renderAgeGate(box){box.innerHTML=`<div class="agegate"><div class="agi"
 const LAUNCH_AT=Date.parse('2026-12-13T17:00:00-05:00');
 function launchTick(){const el=$('#launchbar');if(!el)return;const d=LAUNCH_AT-Date.now();
   if(d>0){if(ls.get('blaps-lbhide',0)>Date.now()-864e5){el.hidden=true;return}const D=Math.floor(d/864e5),H=Math.floor(d/36e5)%24,M=Math.floor(d/6e4)%60,Sx=Math.floor(d/1e3)%60;
+    if(d<=10500&&!document.getElementById('lcount')&&!ls.get('blaps-lbconf',0))finalCountdown();
     el.hidden=false;el.className='launchbar';el.querySelector('span').textContent=`🚀 Blaps launches in ${D?D+'d ':''}${String(H).padStart(2,'0')}h ${String(M).padStart(2,'0')}m ${String(Sx).padStart(2,'0')}s · December 13 at 5 PM EST (${new Date(LAUNCH_AT).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})} your time)`;return}
   if(d>-864e5){if(el.className!=='launchbar live'){el.className='launchbar live';el.hidden=ls.get('blaps-lblive',0)===1;el.querySelector('span').textContent='🎉 Blaps is live! Thanks for being here on launch day.';if(!ls.get('blaps-lbconf',0)){ls.set('blaps-lbconf',1);launchConfetti()}}return}
   el.hidden=true}
+function finalCountdown(){const o=document.createElement('div');o.id='lcount';o.setAttribute('role','alert');o.innerHTML='<small>Blaps launches in</small><b>10</b>';document.body.appendChild(o);
+  const t=setInterval(()=>{const d=LAUNCH_AT-Date.now();const n=Math.ceil(d/1000);if(n>0){const b=o.querySelector('b');if(b.textContent!==String(n)){b.textContent=n;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}return}
+    clearInterval(t);o.classList.add('live');o.innerHTML='<b>🚀</b><big>Blaps is LIVE!</big><small>Welcome to launch night 💜</small>';ls.set('blaps-lbconf',1);launchConfetti();setTimeout(launchConfetti,900);setTimeout(launchConfetti,1800);setTimeout(()=>{o.classList.add('out');setTimeout(()=>o.remove(),600)},5000)},100)}
+window.blapsLaunchPreview=()=>{const o=document.createElement('div');o.id='lcount';o.className='live';o.innerHTML='<b>🚀</b><big>Blaps is LIVE!</big><small>Welcome to launch night 💜</small>';document.body.appendChild(o);launchConfetti();setTimeout(launchConfetti,900);setTimeout(()=>{o.classList.add('out');setTimeout(()=>o.remove(),600)},4000)};
 function launchConfetti(){if(document.body.classList.contains('noanim'))return;const w=document.createElement('div');w.className='lconf';for(let i=0;i<60;i++){const s=document.createElement('i');s.textContent=['🎉','✨','🎊','💜','🚀'][i%5];s.style.left=Math.random()*100+'vw';s.style.animationDelay=(Math.random()*1.2)+'s';s.style.fontSize=(14+Math.random()*18)+'px';w.appendChild(s)}document.body.appendChild(w);setTimeout(()=>w.remove(),4500)}
 /* ---------- backup ---------- */
 async function backupData(){const b=$('#bkbtn');if(b){b.disabled=true;b.textContent='Packing…'}
@@ -3866,7 +3936,7 @@ const ACT={
   svunmute:v=>{setSvPref(v,{mute:0});closePop();toast('Server unmuted')},
   svnotif:v=>{const [sid,k]=v.split('|');setSvPref(sid,{notif:k});closePop();toast({all:'You\'ll be pinged for every message',mentions:'You\'ll only be pinged for @mentions',none:'No pings from this server'}[k])},
   svss:v=>{const [sid,k]=v.split('|');closePop();if(S.sid!==sid)go('server',sid);openSS(k)},
-  svpriv:v=>privDialog(v),svlevel:v=>{closePop();svLevelDialog(v||S.sid)},songplay:v=>songToggle(v),banhintx:v=>{ls.set('blaps-nobanhint-'+v,1);renderSide()},svbanner:v=>{closePop();if(S.sid!==v)go('server',v);openSS('profile');setTimeout(()=>{const b=$('#upsb');if(b){b.scrollIntoView({block:'center'});b.classList.add('pulse');b.focus()}},300)},svnick:v=>nickDialog(v),
+  svpriv:v=>privDialog(v),visitors:()=>visitorsDialog(),wave:v=>{if(!S.canWrite)return;postTo(curDest(),{t:`👋 Hey @${String(prof(v).name||'').split(' ')[0]}, welcome!`}).then(()=>toast('👋 Waved!')).catch(fail)},svlevel:v=>{closePop();svLevelDialog(v||S.sid)},songplay:v=>songToggle(v),banhintx:v=>{ls.set('blaps-nobanhint-'+v,1);renderSide()},svbanner:v=>{closePop();if(S.sid!==v)go('server',v);openSS('profile');setTimeout(()=>{const b=$('#upsb');if(b){b.scrollIntoView({block:'center'});b.classList.add('pulse');b.focus()}},300)},svnick:v=>nickDialog(v),
   weartag:v=>{const on=myP().stag===v;closePop();saveMe({stag:on?null:v}).then(()=>{toast(on?'Server tag taken off':'🏷 You\'re wearing the server tag!');if(!$('#full').hidden&&S.fullMode==='ss')setTimeout(renderSS,300)})},
   svnewch:v=>{closePop();if(S.sid!==v)go('server',v);channelDialog()},svnewcat:v=>{closePop();if(S.sid!==v)go('server',v);categoryDialog()},svevent:v=>{closePop();if(S.sid!==v)go('server',v);eventDialog()},
   svmove:v=>{const [sid,k]=v.split('|');const all=joined(),i=all.indexOf(sid),j=all.filter(x=>x!==sid);const ni=k==='top'?0:k==='bottom'?j.length:k==='up'?Math.max(0,i-1):Math.min(j.length,i+1);j.splice(ni,0,sid);saveMe({joined:j});closePop()},
